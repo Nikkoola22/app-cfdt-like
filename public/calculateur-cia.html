@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculateur CIA · CFDT Gennevilliers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#e25b12",
+            "primary-dark": "#b0430b",
+            "background-light": "#f8f6f6",
+            "background-dark": "#221610",
+          },
+          fontFamily: { "display": ["Public Sans", "sans-serif"] },
+          borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <style>
+    body { min-height: 100dvh; }
+    .step-hidden { display: none; }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .glass-card { backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body class="bg-slate-900 font-display text-white antialiased pb-6">
+
+<!-- Header -->
+<div class="sticky top-0 z-50 bg-gradient-to-r from-slate-800/95 to-orange-900/95 backdrop-blur-md py-4 border-b border-orange-500/30 shadow-xl">
+  <div class="px-4 flex items-center justify-between max-w-4xl mx-auto">
+    <div class="flex items-center gap-3">
+      <div class="p-2.5 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl shadow-lg">
+        <span class="material-symbols-outlined text-white text-xl">payments</span>
+      </div>
+      <div>
+        <h1 class="text-lg font-semibold text-white">Calculateur CIA</h1>
+        <p class="text-orange-300/80 text-xs">Complément Indemnitaire Annuel</p>
+      </div>
+    </div>
+    <a href="outils.html" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700/60 hover:bg-slate-600/60 text-slate-200 rounded-lg text-sm transition-all border border-slate-600/50">
+      <span class="material-symbols-outlined text-base">arrow_back</span>
+      <span class="hidden sm:inline">Retour</span>
+    </a>
+  </div>
+</div>
+
+<!-- Progress Bar -->
+<div class="bg-slate-800/50 border-b border-slate-700/30 py-3 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between" id="progress-steps"></div>
+  </div>
+</div>
+
+<!-- Floating badge -->
+<div id="float-badge" class="hidden fixed bottom-6 right-4 z-50">
+  <div class="bg-gradient-to-br from-orange-900/95 to-amber-900/95 backdrop-blur-md rounded-xl p-3 shadow-2xl border border-orange-500/30">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-orange-400 text-lg">auto_awesome</span>
+      <div>
+        <p class="text-xs text-orange-300/70">CIA estimé</p>
+        <p class="text-lg font-bold text-orange-300" id="float-amount">0€</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main content -->
+<main class="p-4 max-w-2xl mx-auto">
+  <div id="wizard-content"></div>
+  <!-- Navigation buttons -->
+  <div id="nav-buttons" class="flex justify-between mt-5 gap-3"></div>
+  <!-- Skip button -->
+  <div id="skip-zone" class="text-center mt-3"></div>
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+const state = {
+  step: 1,
+  ifseMensuel: 0,
+  weekendSat: 0,
+  weekendSun: 0,
+  rateSat: 40,
+  rateSun: 40,
+  tauxEval: null,
+  joursAbsence: 0,
+  showDetail: false
+}
+
+const STEPS_CONFIG = [
+  { id: 1, label: 'IFSE', icon: 'euro', color: 'orange', optional: false },
+  { id: 2, label: 'Week-ends', icon: 'calendar_month', color: 'amber', optional: true },
+  { id: 3, label: 'Évaluation', icon: 'bar_chart', color: 'cyan', optional: false },
+  { id: 4, label: 'Absences', icon: 'medical_information', color: 'purple', optional: true },
+  { id: 5, label: 'Résultat', icon: 'calculate', color: 'green', optional: false },
+]
+
+// ── Calculs ────────────────────────────────────────────────────────────
+function calcResult() {
+  const wkTotal = state.weekendSat * state.rateSat + state.weekendSun * state.rateSun
+  const ifseTot = state.ifseMensuel + wkTotal
+  if (ifseTot <= 0) return { ifseAnnuel: 0, base10: 0, ciaEval: 0, ciaAbs: 0, ciaFinal: 0, tauxAbs: 0, wkTotal, ifseTot }
+  const ifseAnnuel = ifseTot * 12
+  const base10 = ifseAnnuel * 0.10
+  const evalRate = state.tauxEval ?? 0
+  const ciaEval = (base10 / 2) * (evalRate / 100)
+  let tauxAbs = 0
+  if (state.joursAbsence < 5) tauxAbs = 100
+  else if (state.joursAbsence <= 10) tauxAbs = 50
+  const ciaAbs = (base10 / 2) * (tauxAbs / 100)
+  return { ifseAnnuel, base10, ciaEval, ciaAbs, ciaFinal: ciaEval + ciaAbs, tauxAbs, wkTotal, ifseTot }
+}
+
+function fmt(n) {
+  return n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 })
+}
+
+// ── Progress bar ───────────────────────────────────────────────────────
+function renderProgress() {
+  const container = document.getElementById('progress-steps')
+  const r = calcResult()
+  const completed = [
+    state.ifseMensuel > 0,
+    true, // week-ends optionnel
+    state.tauxEval !== null,
+    true, // absences optionnel
+    false
+  ]
+  container.innerHTML = STEPS_CONFIG.map((s, i) => {
+    const isActive = state.step === s.id
+    const isDone = state.step > s.id || (i < 4 && completed[i])
+    const connector = i < STEPS_CONFIG.length - 1
+      ? `<div class="flex-1 h-0.5 mx-1 ${state.step > s.id ? 'bg-green-500' : 'bg-slate-700'}"></div>` : ''
+    const bg = isDone ? 'bg-green-500 shadow-green-500/30 shadow-md' : isActive ? 'bg-gradient-to-br from-orange-500 to-amber-500 shadow-orange-500/30 shadow-md animate-pulse' : 'bg-slate-700'
+    const txt = isDone ? '<span class="material-symbols-outlined text-base">check_circle</span>' : `<span class="material-symbols-outlined text-base">${s.icon}</span>`
+    return `<div class="flex items-center"><button onclick="goToStep(${s.id})" class="flex flex-col items-center gap-1 ${state.step <= s.id && !isDone ? 'cursor-default' : 'cursor-pointer'}"><div class="w-9 h-9 rounded-full flex items-center justify-center text-white transition-all ${bg}">${txt}</div><span class="text-[10px] font-medium hidden sm:block ${isActive ? 'text-orange-300' : isDone ? 'text-green-400' : 'text-slate-500'}">${s.label}</span></button>${connector}</div>`
+  }).join('')
+}
+
+function goToStep(n) {
+  if (n < state.step || n === state.step) { state.step = n; render() }
+}
+
+// ── Render wizard content ──────────────────────────────────────────────
+function render() {
+  renderProgress()
+  const r = calcResult()
+
+  // Float badge
+  const badge = document.getElementById('float-badge')
+  const famt = document.getElementById('float-amount')
+  if (r.ciaFinal > 0 && state.step < 5) {
+    badge.classList.remove('hidden')
+    famt.textContent = r.ciaFinal.toFixed(0) + '€/an'
+  } else {
+    badge.classList.add('hidden')
+  }
+
+  const content = document.getElementById('wizard-content')
+  const nav = document.getElementById('nav-buttons')
+  const skip = document.getElementById('skip-zone')
+  nav.innerHTML = ''
+  skip.innerHTML = ''
+
+  switch (state.step) {
+    case 1: renderStep1(content, r); break
+    case 2: renderStep2(content, r); break
+    case 3: renderStep3(content, r); break
+    case 4: renderStep4(content, r); break
+    case 5: renderStep5(content, r); break
+  }
+
+  // Navigation buttons
+  if (state.step < 5) {
+    const canNext = state.step === 1 ? state.ifseMensuel > 0 : state.step === 3 ? state.tauxEval !== null : true
+    nav.innerHTML = `
+      <button onclick="prevStep()" ${state.step === 1 ? 'disabled' : ''} class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-medium transition-all ${state.step === 1 ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : 'bg-slate-700 hover:bg-slate-600 text-white'}">
+        <span class="material-symbols-outlined text-lg">chevron_left</span> Précédent
+      </button>
+      <button onclick="nextStep()" ${canNext ? '' : 'disabled'} class="flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-medium transition-all ${canNext ? 'bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-90 text-white shadow-lg shadow-orange-500/20' : 'bg-slate-800 text-slate-600 cursor-not-allowed'}">
+        ${state.step === 4 ? 'Voir le résultat' : 'Suivant'} <span class="material-symbols-outlined text-lg">chevron_right</span>
+      </button>`
+    if (state.step === 2 || state.step === 4) {
+      skip.innerHTML = `<button onclick="nextStep()" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Passer cette étape →</button>`
+    }
+  }
+}
+
+// ── Steps ──────────────────────────────────────────────────────────────
+function renderStep1(c, r) {
+  c.innerHTML = `
+    <div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-orange-400/50 shadow-xl">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shrink-0"><span class="material-symbols-outlined text-white text-xl">euro</span></div>
+          <div>
+            <div class="flex items-center gap-2 mb-1"><span class="text-slate-400 text-sm">Étape 1/5</span><span class="px-2 py-0.5 rounded-full text-xs font-medium text-orange-300 bg-slate-700/50">Prime de base</span></div>
+            <h2 class="text-xl font-bold text-white mb-1">IFSE Mensuel</h2>
+            <p class="text-slate-400 text-sm">L'IFSE est la base de calcul de votre CIA. Indiquez le montant que vous percevez chaque mois.</p>
+          </div>
+        </div>
+        <div class="mt-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">💡 Consultez votre fiche de paie pour trouver le montant exact de votre IFSE mensuel</p>
+        </div>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 shadow-lg ring-2 ring-orange-400/50 space-y-4">
+        <label class="text-sm text-slate-400 block font-medium">Montant de votre IFSE mensuel (en €)</label>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-orange-400 text-2xl">euro</span>
+          <input type="number" id="ifse-input" value="${state.ifseMensuel || ''}" oninput="state.ifseMensuel=Number(this.value)||0;render()" placeholder="Ex: 250" class="flex-1 px-4 py-3 bg-slate-700/50 border border-slate-600/30 rounded-xl text-white text-lg focus:border-orange-400 focus:ring-2 focus:ring-orange-400/30 outline-none transition-all" min="0"/>
+          <span class="text-slate-400">€/mois</span>
+        </div>
+        ${state.ifseMensuel > 0 ? `
+        <div class="p-4 bg-orange-500/10 border border-orange-500/30 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">IFSE mensuel saisi</p><p class="text-lg font-semibold text-white">${state.ifseMensuel}€/mois</p></div>
+            <div class="text-right"><p class="text-sm text-slate-400">Soit par an</p><p class="text-xl font-bold text-orange-300">${(state.ifseMensuel*12).toLocaleString('fr-FR')}€</p></div>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>`
+}
+
+function renderStep2(c, r) {
+  const satBtns = [0,1,2,3,4,5].map(n => `<button onclick="state.weekendSat=${n};render()" class="w-10 h-10 rounded-lg font-bold transition-all ${state.weekendSat===n ? 'bg-amber-500 text-white shadow-lg' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'}">${n}</button>`).join('')
+  const sunBtns = [0,1,2,3,4,5].map(n => `<button onclick="state.weekendSun=${n};render()" class="w-10 h-10 rounded-lg font-bold transition-all ${state.weekendSun===n ? 'bg-purple-500 text-white shadow-lg' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'}">${n}</button>`).join('')
+  c.innerHTML = `
+    <div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-amber-400/50 shadow-xl">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500 shadow-lg shrink-0"><span class="material-symbols-outlined text-white text-xl">calendar_month</span></div>
+          <div>
+            <div class="flex items-center gap-2 mb-1"><span class="text-slate-400 text-sm">Étape 2/5</span><span class="px-2 py-0.5 rounded-full text-xs font-medium text-amber-300 bg-slate-700/50">Optionnel</span></div>
+            <h2 class="text-xl font-bold text-white mb-1">Week-ends travaillés</h2>
+            <p class="text-slate-400 text-sm">Les jours de week-end travaillés sont comptabilisés séparément pour le calcul du CIA.</p>
+          </div>
+        </div>
+        <div class="mt-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">💡 Le taux standard est de 40€ par samedi et 40€ par dimanche travaillé</p>
+        </div>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 shadow-lg ring-2 ring-amber-400/50 space-y-5">
+        <div class="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl">
+          <label class="text-sm text-amber-300 block font-medium mb-3">📅 Samedis travaillés par mois</label>
+          <div class="flex items-center gap-2 mb-3">${satBtns}</div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400">Taux par samedi :</span>
+            <select onchange="state.rateSat=Number(this.value);render()" class="px-3 py-1 bg-slate-700/50 border border-slate-600/30 rounded-lg text-white text-sm">
+              ${[40,60,80].map(r => `<option value="${r}" ${state.rateSat===r?'selected':''}>${r}€</option>`).join('')}
+            </select>
+            ${state.weekendSat>0 ? `<span class="text-amber-300 text-sm ml-auto">= ${state.weekendSat*state.rateSat}€/mois</span>` : ''}
+          </div>
+        </div>
+        <div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-xl">
+          <label class="text-sm text-purple-300 block font-medium mb-3">📅 Dimanches travaillés par mois</label>
+          <div class="flex items-center gap-2 mb-3">${sunBtns}</div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-slate-400">Taux par dimanche :</span>
+            <select onchange="state.rateSun=Number(this.value);render()" class="px-3 py-1 bg-slate-700/50 border border-slate-600/30 rounded-lg text-white text-sm">
+              ${[40,60,80].map(rv => `<option value="${rv}" ${state.rateSun===rv?'selected':''}>${rv}€</option>`).join('')}
+            </select>
+            ${state.weekendSun>0 ? `<span class="text-purple-300 text-sm ml-auto">= ${state.weekendSun*state.rateSun}€/mois</span>` : ''}
+          </div>
+        </div>
+        ${r.wkTotal > 0 ? `
+        <div class="p-4 bg-gradient-to-r from-amber-500/10 to-purple-500/10 border border-slate-600/30 rounded-xl">
+          <div class="flex justify-between items-center"><span class="text-slate-300">Total week-ends :</span><span class="text-xl font-bold text-white">${r.wkTotal}€/mois</span></div>
+          <div class="flex justify-between items-center mt-2 text-sm"><span class="text-slate-400">IFSE total (base + week-ends) :</span><span class="text-orange-300 font-semibold">${r.ifseTot}€/mois</span></div>
+        </div>` : `<div class="p-4 bg-slate-700/30 rounded-lg text-center"><p class="text-slate-400 text-sm">Vous ne travaillez pas les week-ends ? Passez à l'étape suivante.</p></div>`}
+      </div>
+    </div>`
+}
+
+function renderStep3(c, r) {
+  const evalOpts = [
+    { value: 100, label: 'Très satisfaisant', color: 'green', desc: '100% de la première moitié' },
+    { value: 75, label: 'Satisfaisant', color: 'cyan', desc: '75% de la première moitié' },
+    { value: 25, label: 'À consolider', color: 'amber', desc: '25% de la première moitié' },
+    { value: 0, label: 'Non évalué', color: 'slate', desc: '0% de la première moitié' },
+  ]
+  const btnCols = { green: 'bg-green-500/20 border-green-400/60 ring-2 ring-green-400/50', cyan: 'bg-cyan-500/20 border-cyan-400/60 ring-2 ring-cyan-400/50', amber: 'bg-amber-500/20 border-amber-400/60 ring-2 ring-amber-400/50', slate: 'bg-slate-600/20 border-slate-400/60 ring-2 ring-slate-400/50' }
+  const pctCols = { green: 'text-green-400', cyan: 'text-cyan-400', amber: 'text-amber-400', slate: 'text-slate-400' }
+  const evalBtns = evalOpts.map(o => {
+    const active = state.tauxEval === o.value
+    return `<button onclick="state.tauxEval=${o.value};render()" class="w-full p-4 rounded-xl text-left transition-all border ${active ? btnCols[o.color] : 'bg-slate-700/30 border-slate-600/20 hover:bg-slate-700/50'}">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center ${active ? 'bg-'+(o.color)+'-500 border-'+(o.color)+'-400' : 'border-slate-500'}">${active ? '<span class="text-white text-sm font-bold">✓</span>' : ''}</div>
+          <div><p class="text-white font-medium">${o.label}</p><p class="text-xs text-slate-400">${o.desc}</p></div>
+        </div>
+        <span class="text-lg font-bold ${pctCols[o.color]}">${o.value}%</span>
+      </div>
+    </button>`
+  }).join('')
+  c.innerHTML = `
+    <div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-cyan-400/50 shadow-xl">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-500 shadow-lg shrink-0"><span class="material-symbols-outlined text-white text-xl">bar_chart</span></div>
+          <div>
+            <div class="flex items-center gap-2 mb-1"><span class="text-slate-400 text-sm">Étape 3/5</span><span class="px-2 py-0.5 rounded-full text-xs font-medium text-cyan-300 bg-slate-700/50">Note de performance</span></div>
+            <h2 class="text-xl font-bold text-white mb-1">Évaluation annuelle</h2>
+            <p class="text-slate-400 text-sm">Votre taux d'évaluation détermine la première moitié de votre CIA (50%).</p>
+          </div>
+        </div>
+        <div class="mt-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">💡 Très satisfaisant = 100% | Satisfaisant = 75% | À consolider = 25% | Non évalué = 0%</p>
+        </div>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 shadow-lg ring-2 ring-cyan-400/50 space-y-3">
+        <p class="text-sm text-slate-400">Sélectionnez votre niveau d'évaluation annuelle :</p>
+        ${evalBtns}
+        ${state.tauxEval !== null ? `
+        <div class="p-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl mt-4">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Part évaluation du CIA</p><p class="text-xs text-slate-500">(50% de la base × ${state.tauxEval}%)</p></div>
+            <span class="text-xl font-bold text-cyan-300">${r.ciaEval.toFixed(2)}€</span>
+          </div>
+        </div>` : ''}
+      </div>
+    </div>`
+}
+
+function renderStep4(c, r) {
+  const slabs = [
+    { label: '100%', sub: '< 5 jours', active: state.joursAbsence < 5, col: 'green' },
+    { label: '50%', sub: '5-10 jours', active: state.joursAbsence >= 5 && state.joursAbsence <= 10, col: 'amber' },
+    { label: '0%', sub: '> 10 jours', active: state.joursAbsence > 10, col: 'red' }
+  ]
+  c.innerHTML = `
+    <div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-800/80 to-slate-900/80 border border-purple-400/50 shadow-xl">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-lg shrink-0"><span class="material-symbols-outlined text-white text-xl">medical_information</span></div>
+          <div>
+            <div class="flex items-center gap-2 mb-1"><span class="text-slate-400 text-sm">Étape 4/5</span><span class="px-2 py-0.5 rounded-full text-xs font-medium text-purple-300 bg-slate-700/50">Optionnel</span></div>
+            <h2 class="text-xl font-bold text-white mb-1">Absences N-1</h2>
+            <p class="text-slate-400 text-sm">Vos jours d'absence de l'année précédente impactent la seconde moitié du CIA (50%).</p>
+          </div>
+        </div>
+        <div class="mt-3 p-3 bg-slate-700/30 rounded-lg border border-slate-600/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">warning</span>
+          <p class="text-xs text-slate-300">⚠️ Si vous êtes arrêté du vendredi matin au mardi soir, comptez le week-end (5 jours) !</p>
+        </div>
+      </div>
+      <div class="p-5 rounded-2xl bg-slate-800/50 border border-slate-700/50 shadow-lg ring-2 ring-purple-400/50 space-y-5">
+        <div>
+          <label class="text-sm text-slate-400 block font-medium mb-3">Nombre de jours d'absence en N-1 (année précédente)</label>
+          <input type="number" value="${state.joursAbsence||''}" oninput="state.joursAbsence=Number(this.value)||0;render()" placeholder="Ex: 3" min="0" max="365" class="w-full px-4 py-3 bg-slate-700/50 border border-slate-600/30 rounded-xl text-white text-lg focus:border-purple-400 focus:ring-2 focus:ring-purple-400/30 outline-none transition-all"/>
+        </div>
+        <div class="space-y-2">
+          <p class="text-sm text-slate-400 font-medium">Barème appliqué :</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${slabs.map(s => `<div class="p-3 rounded-lg text-center transition-all ${s.active ? 'bg-'+s.col+'-500/20 border-2 border-'+s.col+'-400 ring-2 ring-'+s.col+'-400/50' : 'bg-slate-700/30 border border-slate-600/30'}"><p class="font-bold ${s.active ? 'text-'+s.col+'-400' : 'text-slate-400'}">${s.label}</p><p class="text-xs text-slate-400">${s.sub}</p></div>`).join('')}
+          </div>
+        </div>
+        <div class="p-4 bg-purple-500/10 border border-purple-500/30 rounded-xl">
+          <div class="flex items-center justify-between">
+            <div><p class="text-sm text-slate-400">Part absences du CIA</p><p class="text-xs text-slate-500">(50% de la base × ${r.tauxAbs}%)</p></div>
+            <span class="text-xl font-bold text-purple-300">${r.ciaAbs.toFixed(2)}€</span>
+          </div>
+        </div>
+      </div>
+    </div>`
+}
+
+function renderStep5(c, r) {
+  const detail = state.showDetail ? `
+    <div class="p-4 bg-slate-900/50 rounded-xl border border-slate-700/50 text-xs text-slate-400 font-mono space-y-2">
+      <p>📊 IFSE mensuel = ${state.ifseMensuel}€ + (${state.weekendSat}×${state.rateSat}€ + ${state.weekendSun}×${state.rateSun}€) = ${r.ifseTot}€</p>
+      <p>📊 IFSE annuel = ${r.ifseTot}€ × 12 = ${r.ifseAnnuel.toFixed(2)}€</p>
+      <p>📊 Base CIA = ${r.ifseAnnuel.toFixed(2)}€ × 10% = ${r.base10.toFixed(2)}€</p>
+      <p class="border-t border-slate-700 pt-2">➜ Part évaluation = ${(r.base10/2).toFixed(2)}€ × ${state.tauxEval}% = ${r.ciaEval.toFixed(2)}€</p>
+      <p>➜ Part absences = ${(r.base10/2).toFixed(2)}€ × ${r.tauxAbs}% = ${r.ciaAbs.toFixed(2)}€</p>
+      <p class="border-t border-slate-700 pt-2 text-orange-300">✅ CIA TOTAL = ${r.ciaEval.toFixed(2)}€ + ${r.ciaAbs.toFixed(2)}€ = ${r.ciaFinal.toFixed(2)}€</p>
+    </div>` : ''
+  c.innerHTML = `
+    <div class="fade-in space-y-5">
+      <div class="text-center mb-2">
+        <span class="material-symbols-outlined text-orange-400 text-5xl">auto_awesome</span>
+        <h3 class="text-2xl font-bold text-white mt-2">Votre CIA estimé</h3>
+        <p class="text-slate-400">Complément Indemnitaire Annuel</p>
+      </div>
+      <div class="space-y-3">
+        <div class="flex justify-between items-center p-4 bg-orange-500/10 rounded-xl border border-orange-500/30">
+          <div><p class="text-orange-300 font-medium">IFSE mensuel total</p><p class="text-xs text-slate-400">Base ${state.ifseMensuel}€ + Week-ends ${r.wkTotal}€</p></div>
+          <span class="text-xl font-bold text-orange-300">${r.ifseTot}€</span>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-slate-700/30 rounded-xl border border-slate-600/30">
+          <div><p class="text-slate-300 font-medium">Base CIA (10% IFSE annuel)</p><p class="text-xs text-slate-400">${r.ifseAnnuel.toFixed(0)}€ × 10%</p></div>
+          <span class="text-lg font-bold text-slate-300">${r.base10.toFixed(2)}€</span>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-cyan-500/10 rounded-xl border border-cyan-500/30">
+          <div><p class="text-cyan-300 font-medium">Part Évaluation (50%)</p><p class="text-xs text-slate-400">Taux ${state.tauxEval}%</p></div>
+          <span class="text-xl font-bold text-cyan-300">${r.ciaEval.toFixed(2)}€</span>
+        </div>
+        <div class="flex justify-between items-center p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
+          <div><p class="text-purple-300 font-medium">Part Absences (50%)</p><p class="text-xs text-slate-400">${state.joursAbsence} jours → ${r.tauxAbs}%</p></div>
+          <span class="text-xl font-bold text-purple-300">${r.ciaAbs.toFixed(2)}€</span>
+        </div>
+      </div>
+      <div class="p-6 bg-gradient-to-br from-orange-500/20 to-amber-500/20 rounded-2xl border-2 border-orange-400/50 shadow-xl text-center">
+        <p class="text-orange-300/70 text-sm mb-1">CIA ANNUEL ESTIMÉ</p>
+        <p class="text-5xl font-bold text-orange-300">${r.ciaFinal.toFixed(0)}€</p>
+        <p class="text-slate-400 text-sm mt-2">Soit environ <strong class="text-orange-300">${(r.ciaFinal/12).toFixed(2)}€</strong> par mois</p>
+      </div>
+      <button onclick="state.showDetail=!state.showDetail;render()" class="w-full flex items-center justify-center gap-2 text-sm text-slate-400 hover:text-slate-300 py-2">
+        <span class="material-symbols-outlined text-base">description</span>
+        ${state.showDetail ? 'Masquer' : 'Voir'} le détail du calcul
+      </button>
+      ${detail}
+      <div class="flex gap-3">
+        <button onclick="resetCalc()" class="flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-xl font-medium transition-all">Recommencer</button>
+        <a href="outils.html" class="flex-1 px-6 py-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl font-medium transition-all text-center">Terminer</a>
+      </div>
+      <p class="text-xs text-slate-500 text-center">⚠️ Ce calcul est indicatif. Le montant final dépend des décisions de votre administration.</p>
+    </div>`
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+function nextStep() {
+  if (state.step < 5) { state.step++; render() }
+}
+function prevStep() {
+  if (state.step > 1) { state.step--; render() }
+}
+function resetCalc() {
+  state.step = 1; state.ifseMensuel = 0; state.weekendSat = 0; state.weekendSun = 0
+  state.rateSat = 40; state.rateSun = 40; state.tauxEval = null; state.joursAbsence = 0; state.showDetail = false
+  render()
+}
+
+// Initial render
+render()
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

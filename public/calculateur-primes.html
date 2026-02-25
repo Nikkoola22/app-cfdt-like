@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculateur Primes RIFSEEP · CFDT Gennevilliers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="rifseep-data.js"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode:"class",
+      theme:{extend:{
+        colors:{"primary":"#e25b12","background-dark":"#221610"},
+        fontFamily:{"display":["Public Sans","sans-serif"]},
+        borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"}
+      }}
+    }
+  </script>
+  <style>
+    body { min-height:100dvh; }
+    .fade-in { animation:fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+    input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+    input[type=range]{accent-color:#8b5cf6}
+    .chip { display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:9999px;font-size:12px;cursor:pointer;transition:all .2s;border:1px solid transparent; }
+    .chip-active { background:rgba(139,92,246,.2);border-color:#7c3aed;color:#c4b5fd; }
+    .chip-inactive { background:rgba(30,27,75,.3);border-color:rgba(99,102,241,.2);color:#94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-900 font-display text-white antialiased pb-6">
+
+<!-- Header -->
+<div class="sticky top-0 z-50 bg-gradient-to-r from-slate-800/95 to-violet-900/95 backdrop-blur-md py-4 border-b border-violet-500/30 shadow-xl">
+  <div class="px-4 flex items-center justify-between max-w-4xl mx-auto">
+    <div class="flex items-center gap-3">
+      <div class="p-2.5 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl shadow-lg">
+        <span class="material-symbols-outlined text-white text-xl">savings</span>
+      </div>
+      <div>
+        <h1 class="text-lg font-semibold text-white">Calculateur Primes RIFSEEP</h1>
+        <p class="text-violet-300/80 text-xs">IFSE1 + IFSE2 + IFSE3 + Spéciales</p>
+      </div>
+    </div>
+    <a href="outils.html" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700/60 hover:bg-slate-600/60 text-slate-200 rounded-lg text-sm transition-all border border-slate-600/50">
+      <span class="material-symbols-outlined text-base">arrow_back</span>
+      <span class="hidden sm:inline">Retour</span>
+    </a>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="bg-slate-800/50 border-b border-slate-700/30 py-3 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between" id="progress-steps"></div>
+  </div>
+</div>
+
+<!-- Float badge -->
+<div id="float-badge" class="hidden fixed bottom-6 right-4 z-50">
+  <div class="bg-violet-600/95 backdrop-blur-md rounded-xl p-3 shadow-2xl border border-violet-400/30">
+    <p class="text-xs text-white/70 mb-0.5">Total mensuel estimé</p>
+    <p class="text-lg font-light text-white" id="float-amount">0€</p>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="p-4 max-w-2xl mx-auto">
+  <div id="wizard-content"></div>
+  <div id="nav-buttons" class="flex justify-between mt-5 gap-3"></div>
+</main>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────
+const SPECIAL_PRIMES = [
+  {id:0, name:"Prime d'intérim", amount:150},
+  {id:1, name:"Prime de technicité", amount:75},
+  {id:2, name:"Prime Maître d'apprentissage", amount:98.46},
+  {id:3, name:"Prime Référent financier suppléant", amount:40},
+  {id:4, name:"Prime ODEC Partiel", amount:40}
+]
+const STEPS = [
+  {id:1,label:"Catégorie",icon:"category"},
+  {id:2,label:"Fonction",icon:"work"},
+  {id:3,label:"IFSE2",icon:"savings"},
+  {id:4,label:"Week-ends",icon:"weekend"},
+  {id:5,label:"Spéciales",icon:"star"},
+  {id:6,label:"Résultat",icon:"euro"}
+]
+
+// ── State ─────────────────────────────────────────────────────────────
+const s = {
+  step: 1,
+  selectedCategory: '',
+  selectedFunctionIndex: null,
+  selectedDirection: '',
+  selectedService: '',
+  selectedJob: '',
+  selectedIFSE2: new Set(),
+  selectedSpecialPrimes: new Set(),
+  weekendSat: 0,
+  weekendSun: 0,
+  rateSat: 40,
+  rateSun: 40
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────
+function fmt(n){ return n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2}) }
+function getIfse1() {
+  if(s.selectedFunctionIndex===null) return null
+  const list = typeof getIFSE1ByCategory==='function' ? getIFSE1ByCategory(s.selectedCategory) : IFSE1_DATA.filter(x=>x.category===s.selectedCategory)
+  return list[s.selectedFunctionIndex]||null
+}
+function getIfse2Total() {
+  return Array.from(s.selectedIFSE2).reduce((acc,i)=>{
+    const e=IFSE2_DATA[i]
+    return acc+(e?e.amount:0)
+  },0)
+}
+function getIfse3Total() {
+  const t0=(s.weekendSat||0)*(s.rateSat/100)
+  const t1=(s.weekendSun||0)*(s.rateSun/100)
+  return t0+t1
+}
+function getSpecialTotal() {
+  return Array.from(s.selectedSpecialPrimes).reduce((acc,i)=>{
+    const p=SPECIAL_PRIMES.find(x=>x.id===i)
+    return acc+(p?p.amount:0)
+  },0)
+}
+function getTotal() {
+  const f=getIfse1(); const f1=f?f.monthly:0
+  return f1+getIfse2Total()+getIfse3Total()+getSpecialTotal()
+}
+function checkCanNext() {
+  switch(s.step) {
+    case 1: return s.selectedCategory!==''
+    case 2: return s.selectedFunctionIndex!==null
+    default: return true
+  }
+}
+
+// ── Direction data helpers ────────────────────────────────────────────
+function getDirections() {
+  return typeof getAllDirections==='function' ? getAllDirections() : [...new Set(IFSE2_DATA.map(x=>x.direction))]
+}
+function getServices(dir) {
+  return typeof getServicesByDirection==='function' ? getServicesByDirection(dir) : [...new Set(IFSE2_DATA.filter(x=>x.direction===dir).map(x=>x.service))]
+}
+function getPrimesForFilter() {
+  return IFSE2_DATA.map((e,i)=>({...e,index:i})).filter(e=>{
+    if(s.selectedDirection && e.direction!==s.selectedDirection) return false
+    if(s.selectedService && e.service!==s.selectedService) return false
+    if(s.selectedJob && !e.jobs.includes(s.selectedJob)) return false
+    return true
+  })
+}
+
+// ── Progress ──────────────────────────────────────────────────────────
+function renderProgress() {
+  const el = document.getElementById('progress-steps')
+  el.innerHTML = STEPS.map((st,i)=>{
+    const isActive=s.step===st.id, isDone=s.step>st.id
+    const bg=isDone?'bg-green-500 shadow-green-500/30 shadow-md':isActive?'bg-violet-500 shadow-violet-500/30 shadow-md':'bg-slate-700'
+    const ico=isDone?'<span class="material-symbols-outlined text-sm">check_circle</span>':`<span class="material-symbols-outlined text-sm">${st.icon}</span>`
+    const lbl=isDone?'text-green-400':isActive?'text-violet-300':'text-slate-500'
+    const conn=i<STEPS.length-1?`<div class="flex-1 h-0.5 mx-0.5 ${isDone?'bg-green-500':'bg-slate-700'}"></div>`:''
+    return `<div class="flex items-center">
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-7 h-7 rounded-full flex items-center justify-center text-white transition-all ${bg}">${ico}</div>
+        <span class="text-[9px] font-medium hidden sm:block ${lbl}">${st.label}</span>
+      </div>${conn}</div>`
+  }).join('')
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function render() {
+  renderProgress()
+  const total=getTotal()
+  const badge=document.getElementById('float-badge'), fa=document.getElementById('float-amount')
+  if(total>0&&s.step<6){badge.classList.remove('hidden');fa.textContent=fmt(total)}else{badge.classList.add('hidden')}
+  const c=document.getElementById('wizard-content'), nav=document.getElementById('nav-buttons')
+  nav.innerHTML=''
+  switch(s.step){case 1:step1(c);break;case 2:step2(c);break;case 3:step3(c);break;case 4:step4(c);break;case 5:step5(c);break;case 6:step6(c);break}
+  if(s.step<6){
+    const ok=checkCanNext()
+    nav.innerHTML=`
+      <button onclick="prev()" ${s.step===1?'disabled':''} class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-medium transition-all ${s.step===1?'bg-slate-800 text-slate-600 cursor-not-allowed':'bg-slate-700 hover:bg-slate-600 text-white'}">
+        <span class="material-symbols-outlined text-lg">chevron_left</span> Précédent
+      </button>
+      <button onclick="next()" ${ok?'':'disabled'} class="flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-medium transition-all ${ok?'bg-violet-500 hover:bg-violet-600 text-white shadow-lg shadow-violet-500/30':'bg-slate-800 text-slate-600 cursor-not-allowed'}">
+        ${s.step===5?'Voir le résultat':'Suivant'} <span class="material-symbols-outlined text-lg">chevron_right</span>
+      </button>`
+  }
+}
+
+function hdr(step,icon,title,sub,tip) {
+  return `<div class="p-5 rounded-2xl bg-slate-800/80 border border-violet-500/30 shadow-xl space-y-3">
+    <div class="flex items-start gap-3">
+      <div class="p-2.5 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 shrink-0"><span class="material-symbols-outlined text-white text-xl">${icon}</span></div>
+      <div><span class="text-slate-400 text-sm">Étape ${step}/6</span><h2 class="text-xl font-bold text-white mt-0.5">${title}</h2><p class="text-slate-400 text-sm mt-1">${sub}</p></div>
+    </div>
+    <div class="p-3 bg-violet-500/10 rounded-lg border border-violet-500/30 flex items-start gap-2">
+      <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+      <p class="text-xs text-slate-300">${tip}</p>
+    </div>
+  </div>`
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────
+function step1(c) {
+  const cats=[{id:'A',label:'Catégorie A',desc:'Cadre A – Encadrement, expertise'},{id:'B',label:'Catégorie B',desc:'Cadre B – Application, maîtrise'},{id:'C',label:'Catégorie C',desc:'Cadre C – Exécution, opérationnel'}]
+  c.innerHTML=`<div class="fade-in space-y-5">
+    ${hdr(1,'category','Catégorie statutaire','Sélectionnez votre cadre d\'emploi',"La catégorie détermine votre IFSE1 (Indemnité de Fonctions, Sujétions et Expertise de niveau 1).")}
+    <div class="space-y-3">
+      ${cats.map(ct=>`<button onclick="s.selectedCategory='${ct.id}';s.selectedFunctionIndex=null;render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.selectedCategory===ct.id?'border-violet-400 bg-violet-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-violet-500/50'}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${s.selectedCategory===ct.id?'bg-violet-500/30 text-violet-300':'bg-slate-700/50 text-slate-400'}">${ct.id}</div>
+            <div><h3 class="font-medium ${s.selectedCategory===ct.id?'text-violet-300':'text-white'}">${ct.label}</h3><p class="text-sm text-slate-400">${ct.desc}</p></div>
+          </div>
+          ${s.selectedCategory===ct.id?'<span class="material-symbols-outlined text-violet-400 text-2xl">check_circle</span>':''}
+        </div>
+      </button>`).join('')}
+    </div>
+  </div>`
+}
+
+function step2(c) {
+  const list = typeof getIFSE1ByCategory==='function' ? getIFSE1ByCategory(s.selectedCategory) : IFSE1_DATA.filter(x=>x.category===s.selectedCategory)
+  c.innerHTML=`<div class="fade-in space-y-5">
+    ${hdr(2,'work','Votre fonction','Sélectionnez votre intitulé de poste',"L'IFSE1 correspond au montant mensuel de base lié à votre grade et fonction.")}
+    <div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">
+      ${list.map((fn,i)=>`<button onclick="s.selectedFunctionIndex=${i};render()" class="w-full p-4 rounded-xl border-2 text-left transition-all ${s.selectedFunctionIndex===i?'border-violet-400 bg-violet-500/20':'border-slate-600/30 bg-slate-800/20 hover:border-violet-500/30'}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${s.selectedFunctionIndex===i?'bg-violet-500/30 text-violet-300':'bg-slate-700/50 text-slate-400'} text-xs font-bold">${s.selectedCategory}${i+1}</div>
+            <div><p class="font-medium text-sm ${s.selectedFunctionIndex===i?'text-violet-300':'text-white'}">${fn.func}</p><p class="text-xs text-violet-400 font-medium mt-0.5">${fmt(fn.monthly)}/mois</p></div>
+          </div>
+          ${s.selectedFunctionIndex===i?'<span class="material-symbols-outlined text-violet-400 text-xl">check_circle</span>':''}
+        </div>
+      </button>`).join('')}
+    </div>
+  </div>`
+}
+
+function step3(c) {
+  const directions=getDirections()
+  const services=s.selectedDirection?getServices(s.selectedDirection):[]
+  const primes=getPrimesForFilter()
+  const allJobs=s.selectedDirection?[...new Set(IFSE2_DATA.filter(e=>e.direction===s.selectedDirection&&(!s.selectedService||e.service===s.selectedService)).flatMap(e=>e.jobs))].filter(Boolean):[]
+  const selCount=s.selectedIFSE2.size
+  c.innerHTML=`<div class="fade-in space-y-5">
+    ${hdr(3,'savings','Primes IFSE2','Sélectionnez vos primes de direction',"Les primes IFSE2 sont liées à votre direction et service. Vous pouvez en cumuler plusieurs.")}
+    <!-- Filters -->
+    <div class="space-y-3">
+      <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-600/30">
+        <label class="block text-xs text-slate-400 mb-2">Filtrer par direction</label>
+        <select onchange="s.selectedDirection=this.value;s.selectedService='';s.selectedJob='';s.selectedIFSE2.clear();render()" class="w-full bg-slate-900/50 border border-slate-600/50 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-violet-500">
+          <option value="">Toutes les directions</option>
+          ${directions.map(d=>`<option value="${d}" ${s.selectedDirection===d?'selected':''}>${typeof getDirectionFullName==='function'?getDirectionFullName(d):d}</option>`).join('')}
+        </select>
+      </div>
+      ${s.selectedDirection?`<div class="bg-slate-800/50 rounded-xl p-4 border border-slate-600/30">
+        <label class="block text-xs text-slate-400 mb-2">Filtrer par service</label>
+        <select onchange="s.selectedService=this.value;s.selectedJob='';render()" class="w-full bg-slate-900/50 border border-slate-600/50 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-violet-500">
+          <option value="">Tous les services</option>
+          ${services.map(sv=>`<option value="${sv}" ${s.selectedService===sv?'selected':''}>${sv}</option>`).join('')}
+        </select>
+      </div>`:''}
+      ${allJobs.length?`<div class="bg-slate-800/50 rounded-xl p-4 border border-slate-600/30">
+        <label class="block text-xs text-slate-400 mb-2">Filtrer par métier</label>
+        <select onchange="s.selectedJob=this.value;render()" class="w-full bg-slate-900/50 border border-slate-600/50 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-violet-500">
+          <option value="">Tous les métiers</option>
+          ${allJobs.map(j=>`<option value="${j}" ${s.selectedJob===j?'selected':''}>${j}</option>`).join('')}
+        </select>
+      </div>`:''}
+    </div>
+    <!-- Primes list -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <p class="text-sm text-slate-400">${primes.length} prime(s) disponible(s)</p>
+        ${selCount?`<span class="px-2 py-0.5 text-xs bg-violet-500/20 text-violet-300 rounded-full">${selCount} sélectionnée(s)</span>`:''}
+      </div>
+      <div class="space-y-2 max-h-[45vh] overflow-y-auto pr-1">
+        ${primes.length?primes.map(e=>{
+          const sel=s.selectedIFSE2.has(e.index)
+          return `<button onclick="toggleIFSE2(${e.index})" class="w-full p-4 rounded-xl border text-left transition-all ${sel?'border-violet-400 bg-violet-500/15':'border-slate-600/30 bg-slate-800/20 hover:border-slate-500/50'}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <p class="font-medium text-sm ${sel?'text-violet-300':'text-white'} truncate">${e.motif}</p>
+                <p class="text-xs text-slate-400 mt-0.5">${[e.direction,e.service].filter(Boolean).map(x=>typeof getDirectionFullName==='function'&&x===e.direction?getDirectionFullName(x):x).join(' · ')}</p>
+                ${e.jobs&&e.jobs.length?`<p class="text-xs text-slate-500 mt-0.5 truncate">${e.jobs.slice(0,3).join(', ')}${e.jobs.length>3?'…':''}</p>`:''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-violet-400 font-medium text-sm">${fmt(e.amount)}</span>
+                ${sel?'<span class="material-symbols-outlined text-violet-400 text-xl">check_circle</span>':'<span class="material-symbols-outlined text-slate-600 text-xl">radio_button_unchecked</span>'}
+              </div>
+            </div>
+          </button>`
+        }).join(''):
+        `<div class="py-8 text-center text-slate-500"><span class="material-symbols-outlined text-4xl">search_off</span><p class="mt-2 text-sm">Aucune prime trouvée</p></div>`}
+      </div>
+    </div>
+    ${getIfse2Total()>0?`<div class="bg-violet-500/10 rounded-xl p-3 border border-violet-500/30 flex justify-between">
+      <span class="text-sm text-violet-300">Sous-total IFSE2</span>
+      <span class="text-sm font-medium text-white">${fmt(getIfse2Total())}/mois</span>
+    </div>`:''}
+  </div>`
+}
+
+function toggleIFSE2(i) {
+  if(s.selectedIFSE2.has(i)) s.selectedIFSE2.delete(i)
+  else s.selectedIFSE2.add(i)
+  render()
+}
+
+function step4(c) {
+  const ifse3=getIfse3Total()
+  c.innerHTML=`<div class="fade-in space-y-5">
+    ${hdr(4,'weekend','Indemnités week-end','IFSE3 – Travail le samedi et/ou dimanche',"Si vous travaillez des week-ends ou jours fériés, renseignez le nombre de journées par mois pour obtenir le complément IFSE3.")}
+    <div class="space-y-4">
+      <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+        <label class="block text-sm font-medium text-violet-300 mb-3">Samedis travaillés par mois</label>
+        <div class="flex items-center gap-4">
+          <button onclick="s.weekendSat=Math.max(0,s.weekendSat-1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">−</button>
+          <div class="flex-1 text-center"><span class="text-4xl font-light text-white">${s.weekendSat}</span><span class="text-sm text-slate-400 ml-1">j</span></div>
+          <button onclick="s.weekendSat=Math.min(8,s.weekendSat+1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">+</button>
+        </div>
+        ${s.weekendSat>0?`<div class="mt-3 space-y-2">
+          <label class="text-xs text-slate-400">Taux de majoration samedi</label>
+          <input type="range" min="10" max="100" step="5" value="${s.rateSat}" oninput="s.rateSat=Number(this.value);document.getElementById('rsat-val').textContent=this.value+'%'" class="w-full"/>
+          <div class="flex justify-between"><span class="text-xs text-slate-500">10%</span><span class="text-xs px-3 py-1 bg-violet-500/20 text-violet-300 rounded-full" id="rsat-val">${s.rateSat}%</span><span class="text-xs text-slate-500">100%</span></div>
+        </div>`:''}
+      </div>
+      <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+        <label class="block text-sm font-medium text-violet-300 mb-3">Dimanches / jours fériés travaillés</label>
+        <div class="flex items-center gap-4">
+          <button onclick="s.weekendSun=Math.max(0,s.weekendSun-1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">−</button>
+          <div class="flex-1 text-center"><span class="text-4xl font-light text-white">${s.weekendSun}</span><span class="text-sm text-slate-400 ml-1">j</span></div>
+          <button onclick="s.weekendSun=Math.min(8,s.weekendSun+1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">+</button>
+        </div>
+        ${s.weekendSun>0?`<div class="mt-3 space-y-2">
+          <label class="text-xs text-slate-400">Taux de majoration dimanche / JF</label>
+          <input type="range" min="10" max="100" step="5" value="${s.rateSun}" oninput="s.rateSun=Number(this.value);document.getElementById('rsun-val').textContent=this.value+'%'" class="w-full"/>
+          <div class="flex justify-between"><span class="text-xs text-slate-500">10%</span><span class="text-xs px-3 py-1 bg-violet-500/20 text-violet-300 rounded-full" id="rsun-val">${s.rateSun}%</span><span class="text-xs text-slate-500">100%</span></div>
+        </div>`:''}
+      </div>
+      ${ifse3>0?`<div class="bg-violet-500/10 rounded-xl p-4 border border-violet-500/30 flex justify-between">
+        <span class="text-violet-300 text-sm">Sous-total IFSE3</span>
+        <span class="font-medium text-white text-sm">${fmt(ifse3)}/mois</span>
+      </div>`:''}
+    </div>
+  </div>`
+}
+
+function step5(c) {
+  const spTotal=getSpecialTotal()
+  c.innerHTML=`<div class="fade-in space-y-5">
+    ${hdr(5,'star','Primes spéciales','Primes exceptionnelles ou de mission',"Ces primes s'ajoutent au RIFSEEP de base. Cochez celles qui s'appliquent à votre situation.")}
+    <div class="space-y-3">
+      ${SPECIAL_PRIMES.map(p=>{
+        const sel=s.selectedSpecialPrimes.has(p.id)
+        return `<button onclick="toggleSpecial(${p.id})" class="w-full p-5 rounded-xl border-2 text-left transition-all ${sel?'border-amber-400 bg-amber-500/15':'border-slate-600/50 bg-slate-800/20 hover:border-amber-500/30'}">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center ${sel?'bg-amber-500/30':'bg-slate-700/50'}">
+                <span class="material-symbols-outlined text-lg ${sel?'text-amber-400':'text-slate-400'}">star_rate</span>
+              </div>
+              <div><p class="font-medium text-sm ${sel?'text-amber-300':'text-white'}">${p.name}</p><p class="text-sm text-violet-400 font-medium">${fmt(p.amount)}/mois</p></div>
+            </div>
+            ${sel?'<span class="material-symbols-outlined text-amber-400 text-2xl">check_circle</span>':'<span class="material-symbols-outlined text-slate-600 text-2xl">radio_button_unchecked</span>'}
+          </div>
+        </button>`
+      }).join('')}
+    </div>
+    ${spTotal>0?`<div class="bg-amber-500/10 rounded-xl p-3 border border-amber-500/30 flex justify-between">
+      <span class="text-amber-300 text-sm">Sous-total primes spéciales</span>
+      <span class="font-medium text-white text-sm">${fmt(spTotal)}/mois</span>
+    </div>`:''}
+  </div>`
+}
+
+function toggleSpecial(id) {
+  if(s.selectedSpecialPrimes.has(id)) s.selectedSpecialPrimes.delete(id)
+  else s.selectedSpecialPrimes.add(id)
+  render()
+}
+
+function step6(c) {
+  const fn=getIfse1(), ifse1=fn?fn.monthly:0
+  const ifse2=getIfse2Total(), ifse3=getIfse3Total(), special=getSpecialTotal(), total=getTotal()
+  const ifse2List=Array.from(s.selectedIFSE2).map(i=>IFSE2_DATA[i]).filter(Boolean)
+  const spList=Array.from(s.selectedSpecialPrimes).map(i=>SPECIAL_PRIMES.find(p=>p.id===i)).filter(Boolean)
+  c.innerHTML=`<div class="fade-in space-y-5">
+    <div class="text-center">
+      <span class="material-symbols-outlined text-violet-400 text-5xl">savings</span>
+      <h2 class="text-xl font-light text-white mt-2">Vos primes RIFSEEP mensuelles</h2>
+      ${fn?`<p class="text-violet-300/70 text-sm">${fn.func} · Cat. ${s.selectedCategory}</p>`:''}
+    </div>
+    <div class="bg-gradient-to-br from-violet-500/20 to-purple-600/10 rounded-2xl p-6 border border-violet-500/30">
+      <p class="text-xs uppercase tracking-wider text-violet-300 mb-2">Total mensuel estimé</p>
+      <p class="text-5xl font-light text-white">${fmt(total)}</p>
+      <p class="text-sm text-slate-400 mt-1">Soit ${fmt(total*12)} brut annuel</p>
+      <div class="grid grid-cols-2 gap-3 mt-5">
+        <div class="bg-slate-900/30 rounded-xl p-3"><p class="text-xs text-slate-400">IFSE1</p><p class="text-base font-medium text-violet-300">${fmt(ifse1)}</p></div>
+        <div class="bg-slate-900/30 rounded-xl p-3"><p class="text-xs text-slate-400">IFSE2</p><p class="text-base font-medium text-violet-300">${fmt(ifse2)}</p></div>
+        <div class="bg-slate-900/30 rounded-xl p-3"><p class="text-xs text-slate-400">IFSE3 (week-ends)</p><p class="text-base font-medium text-violet-300">${fmt(ifse3)}</p></div>
+        <div class="bg-slate-900/30 rounded-xl p-3"><p class="text-xs text-slate-400">Primes spéciales</p><p class="text-base font-medium text-amber-300">${fmt(special)}</p></div>
+      </div>
+    </div>
+    ${fn?`<div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+      <p class="text-sm font-medium text-white mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-base text-green-400">work</span>IFSE1 – Indemnité de base</p>
+      <div class="flex justify-between items-center">
+        <span class="text-sm text-slate-300">${fn.func}</span>
+        <span class="text-green-400 font-medium">${fmt(fn.monthly)}</span>
+      </div>
+    </div>`:''}
+    ${ifse2List.length?`<div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+      <p class="text-sm font-medium text-white mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-base text-violet-400">savings</span>IFSE2 – Primes de direction</p>
+      <div class="space-y-2">
+        ${ifse2List.map(e=>`<div class="flex justify-between items-start gap-2">
+          <span class="text-sm text-slate-300 flex-1">${e.motif}</span>
+          <span class="text-violet-400 font-medium shrink-0">${fmt(e.amount)}</span>
+        </div>`).join('')}
+        <div class="border-t border-slate-600/30 pt-2 flex justify-between"><span class="text-sm text-white">Sous-total</span><span class="text-violet-300 font-medium">${fmt(ifse2)}</span></div>
+      </div>
+    </div>`:''}
+    ${spList.length?`<div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+      <p class="text-sm font-medium text-white mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-base text-amber-400">star_rate</span>Primes spéciales</p>
+      <div class="space-y-2">
+        ${spList.map(p=>`<div class="flex justify-between items-center">
+          <span class="text-sm text-slate-300">${p.name}</span>
+          <span class="text-amber-400 font-medium">${fmt(p.amount)}</span>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+    <div class="bg-amber-500/10 rounded-xl p-4 border border-amber-500/30">
+      <p class="text-sm text-amber-300 flex items-start gap-2"><span class="material-symbols-outlined text-base mt-0.5 shrink-0">info</span><span><strong>Simulateur informatif uniquement</strong><br><span class="text-amber-200/70 text-xs">Les montants réels peuvent varier selon votre arrêté individuel et les décisions du Conseil Municipal.</span></span></p>
+    </div>
+    <button onclick="resetCalc()" class="w-full py-3 bg-slate-700/50 text-white rounded-xl hover:bg-slate-600/50 transition-colors font-light">↻ Nouvelle simulation</button>
+  </div>`
+}
+
+function next() { if(s.step<6&&checkCanNext()){s.step++;render()} }
+function prev() { if(s.step>1){s.step--;render()} }
+function resetCalc() {
+  s.step=1;s.selectedCategory='';s.selectedFunctionIndex=null;s.selectedDirection='';s.selectedService='';s.selectedJob=''
+  s.selectedIFSE2.clear();s.selectedSpecialPrimes.clear();s.weekendSat=0;s.weekendSun=0;s.rateSat=40;s.rateSun=40
+  render()
+}
+
+render()
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

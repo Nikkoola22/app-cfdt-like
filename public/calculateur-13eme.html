@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculateur 13ème Mois · CFDT Gennevilliers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode:"class",
+      theme:{extend:{
+        colors:{"primary":"#e25b12","background-dark":"#221610"},
+        fontFamily:{"display":["Public Sans","sans-serif"]},
+        borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"}
+      }}
+    }
+  </script>
+  <style>
+    body { min-height:100dvh; }
+    .fade-in { animation:fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+    input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+    input[type=range]{accent-color:#10b981}
+    .accent-purple input[type=range]{accent-color:#a855f7}
+  </style>
+</head>
+<body class="bg-slate-900 font-display text-white antialiased pb-6">
+
+<!-- Header -->
+<div class="sticky top-0 z-50 bg-gradient-to-r from-slate-800/95 to-emerald-900/95 backdrop-blur-md py-4 border-b border-emerald-500/30 shadow-xl">
+  <div class="px-4 flex items-center justify-between max-w-4xl mx-auto">
+    <div class="flex items-center gap-3">
+      <div class="p-2.5 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl shadow-lg">
+        <span class="material-symbols-outlined text-white text-xl">euro</span>
+      </div>
+      <div>
+        <h1 class="text-lg font-semibold text-white">Calculateur 13ème Mois</h1>
+        <p class="text-emerald-300/80 text-xs">Simulation pas à pas</p>
+      </div>
+    </div>
+    <a href="outils.html" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-700/60 hover:bg-slate-600/60 text-slate-200 rounded-lg text-sm transition-all border border-slate-600/50">
+      <span class="material-symbols-outlined text-base">arrow_back</span>
+      <span class="hidden sm:inline">Retour</span>
+    </a>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="bg-slate-800/50 border-b border-slate-700/30 py-3 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between" id="progress-steps"></div>
+  </div>
+</div>
+
+<!-- Float badge -->
+<div id="float-badge" class="hidden fixed bottom-6 right-4 z-50">
+  <div id="float-inner" class="bg-emerald-600/95 backdrop-blur-md rounded-xl p-3 shadow-2xl border border-emerald-400/30">
+    <p class="text-xs text-white/70 mb-0.5">13ème mois estimé</p>
+    <p class="text-lg font-light text-white" id="float-amount">0€</p>
+  </div>
+</div>
+
+<!-- Main -->
+<main class="p-4 max-w-2xl mx-auto">
+  <div id="wizard-content"></div>
+  <div id="nav-buttons" class="flex justify-between mt-5 gap-3"></div>
+</main>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────
+const HOURS_CAP = 910, HOURS_MIN = 455
+const SMIC = 1801.8
+const POINT = 4.92278
+const IR_RATE = 0.03
+
+// ── State ─────────────────────────────────────────────────────────────
+const s = {
+  step: 1,
+  agentType: '', // 'indiciaire' | 'horaire'
+  // indiciaire
+  profile: '', // 'permanent'|'medecin'|'assistante'
+  im: '', nbi: '', tempsEmploi: 100, monthsWorked: 12, rubrique: '',
+  // horaire
+  horaireBase: '', // 'indice'|'taux'
+  horaireIM: '', horaireTaux: '', horaireConges: 10,
+  horaireHours: HOURS_MIN, horairePeriode: 'juin', horaireAnciennete: 6
+}
+
+const STEPS_CONFIG = {
+  indiciaire: [
+    {id:1,label:"Type",icon:"person"},
+    {id:2,label:"Profil",icon:"work"},
+    {id:3,label:"Données",icon:"calculate"},
+    {id:4,label:"Temps",icon:"schedule"},
+    {id:5,label:"Résultat",icon:"euro"}
+  ],
+  horaire: [
+    {id:1,label:"Type",icon:"person"},
+    {id:2,label:"Mode",icon:"calculate"},
+    {id:3,label:"Période",icon:"calendar_month"},
+    {id:4,label:"Heures",icon:"schedule"},
+    {id:5,label:"Résultat",icon:"euro"}
+  ]
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────
+function sNum(v){ if(typeof v==='number') return v; if(!v) return 0; return Number(String(v).replace(',','.')) || 0 }
+function i2e(i){ return sNum(i)*POINT }
+function fmt(n){ return n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2}) }
+
+// ── Computations ──────────────────────────────────────────────────────
+function computeIndiciaire() {
+  if (!s.profile) return null
+  const ti = i2e(s.im), nbi = i2e(s.nbi), ir = (ti+nbi)*IR_RATE
+  const baseRub = sNum(s.rubrique)
+  if (s.profile==='assistante' && baseRub<=0) return null
+  if (s.profile!=='assistante' && ti<=0) return null
+  if (s.monthsWorked<3) return null
+  const tr = Math.max(0,Math.min(1,s.tempsEmploi/100))
+  const pa = Math.max(0,Math.min(1,s.monthsWorked/12))
+  const pg = tr*pa
+  if(s.profile==='medecin'){
+    const COEF_SMIC=1.94, COEF_IND=0.1707
+    const primeSmic=(SMIC/12)*3*(s.tempsEmploi/100)*COEF_SMIC
+    const primeInd=(ti+nbi+ir)*COEF_IND
+    const mv=+(primeSmic+primeInd).toFixed(2)
+    return {total:mv*2,compRem:primeSmic,primeSem:primeInd,
+      breakdown:[{month:'Juin',amount:mv,note:'Prime SMIC + Prime indiciaire'},{month:'Novembre',amount:mv,note:'Prime SMIC + Prime indiciaire'}],
+      ctx:{baseMensuelle:ti+nbi+ir,tr,pa,pg,ti,nbi,ir}}
+  }
+  if(s.profile==='assistante'){
+    const rem=baseRub/2, fixed=pg*SMIC, variable=Math.max((pg*rem)-fixed,0)
+    const total=fixed+variable
+    return {total,compRem:fixed,primeSem:variable,
+      breakdown:[{month:'Juin',amount:total*0.5,note:'6/12'},{month:'Novembre',amount:total*0.5,note:'6/12'}],
+      ctx:{baseMensuelle:baseRub/2,tr,pa,pg,ti:0,nbi:0,ir:0}}
+  }
+  // permanent
+  const rem=ti+nbi+ir, fixed=pg*SMIC, variable=Math.max((pg*rem)-fixed,0), total=fixed+variable
+  const sched=[{month:'Juin',part:6,note:'Versement principal (6/12)'},{month:'Novembre',part:5,note:'Complément (5/12)'},{month:'Décembre',part:1,note:'Solde (1/12)'}]
+  const parts=12
+  return {total,compRem:fixed,primeSem:variable,
+    breakdown:sched.map(it=>({month:it.month,ratio:it.part/parts,amount:+(total*it.part/parts).toFixed(2),note:it.note})),
+    ctx:{baseMensuelle:rem,tr,pa,pg,ti,nbi,ir}}
+}
+
+function computeHoraire() {
+  if(!s.horaireBase) return null
+  if(s.horaireHours<HOURS_MIN) return null
+  if(s.horaireAnciennete<3) return null
+  const ti=i2e(s.horaireIM), ir=ti*IR_RATE, taux=sNum(s.horaireTaux)
+  if(s.horaireBase==='indice' && ti<=0) return null
+  if(s.horaireBase==='taux' && taux===0) return null
+  const h=Math.min(s.horaireHours,HOURS_CAP), ratio=h/HOURS_CAP
+  const crBase=SMIC/2
+  let compRem,primeSem,total
+  if(s.horaireBase==='indice'){
+    const ref=ti+ir, b6=ref/2, bp=Math.max(b6-crBase,0)
+    compRem=ratio*crBase; primeSem=ratio*bp; total=compRem+primeSem
+  } else {
+    const tm=taux*(1+s.horaireConges/100), mens=tm*151.67, b6=mens/2, bp=Math.max(b6-crBase,0)
+    compRem=ratio*crBase; primeSem=ratio*bp; total=compRem+primeSem
+  }
+  const label=s.horairePeriode==='juin'?'Versement de Juin':'Versement de Novembre'
+  const periode=s.horairePeriode==='juin'?'Nov → Avril':'Mai → Octobre'
+  return {total,compRem,primeSem,breakdown:[{month:label,ratio,amount:total,note:`${s.horaireHours}h déclarées / ${HOURS_CAP}h max`}],
+    ctx:{ratio,h,periode}}
+}
+
+function getResult() {
+  if(s.agentType==='indiciaire') return computeIndiciaire()
+  if(s.agentType==='horaire') return computeHoraire()
+  return null
+}
+
+function getSteps() {
+  return STEPS_CONFIG[s.agentType] || STEPS_CONFIG.indiciaire
+}
+
+function accentColor() {
+  return s.agentType==='horaire' ? 'purple' : 'emerald'
+}
+
+// ── Progress ──────────────────────────────────────────────────────────
+function renderProgress() {
+  const steps = getSteps()
+  const acc = accentColor()
+  const container = document.getElementById('progress-steps')
+  container.innerHTML = steps.map((st,i)=>{
+    const isActive = s.step===st.id
+    const isDone = s.step>st.id
+    const acc2 = acc
+    const bg = isDone ? 'bg-green-500 shadow-green-500/30 shadow-md' :
+      isActive ? `bg-${acc2}-500 shadow-${acc2}-500/30 shadow-md` : 'bg-slate-700'
+    const ico = isDone ? '<span class="material-symbols-outlined text-sm">check_circle</span>' :
+      `<span class="material-symbols-outlined text-sm">${st.icon}</span>`
+    const conn = i<steps.length-1 ? `<div class="flex-1 h-0.5 mx-1 ${isDone||(s.step>st.id)?'bg-green-500':'bg-slate-700'}"></div>` : ''
+    return `<div class="flex items-center">
+      <div class="flex flex-col items-center gap-1">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white transition-all ${bg}">${ico}</div>
+        <span class="text-[10px] font-medium hidden sm:block ${isActive?'text-'+acc2+'-300':isDone?'text-green-400':'text-slate-500'}">${st.label}</span>
+      </div>${conn}</div>`
+  }).join('')
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function render() {
+  renderProgress()
+  const result = getResult()
+  const acc = accentColor()
+  const badge = document.getElementById('float-badge')
+  const famt = document.getElementById('float-amount')
+  const finner = document.getElementById('float-inner')
+  if(result && result.total>0 && s.step<5) {
+    badge.classList.remove('hidden')
+    famt.textContent = fmt(result.total)
+    finner.className=`bg-${acc}-600/95 backdrop-blur-md rounded-xl p-3 shadow-2xl border border-${acc}-400/30`
+  } else { badge.classList.add('hidden') }
+
+  const c = document.getElementById('wizard-content')
+  const nav = document.getElementById('nav-buttons')
+  nav.innerHTML=''
+
+  switch(s.step) {
+    case 1: renderStep1(c); break
+    case 2: renderStep2(c); break
+    case 3: renderStep3(c); break
+    case 4: renderStep4(c); break
+    case 5: renderStep5(c, result); break
+  }
+
+  if(s.step<5) {
+    const canNext = checkCanNext()
+    nav.innerHTML=`
+      <button onclick="prevStep()" ${s.step===1?'disabled':''} class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-medium transition-all ${s.step===1?'bg-slate-800 text-slate-600 cursor-not-allowed':'bg-slate-700 hover:bg-slate-600 text-white'}">
+        <span class="material-symbols-outlined text-lg">chevron_left</span> Précédent
+      </button>
+      <button onclick="nextStep()" ${canNext?'':'disabled'} class="flex items-center gap-1.5 px-6 py-2.5 rounded-xl font-medium transition-all ${canNext?'bg-'+acc+'-500 hover:bg-'+acc+'-600 text-white shadow-lg shadow-'+acc+'-500/30':'bg-slate-800 text-slate-600 cursor-not-allowed'}">
+        ${s.step===4?'Voir le résultat':'Suivant'} <span class="material-symbols-outlined text-lg">chevron_right</span>
+      </button>`
+  }
+}
+
+function checkCanNext() {
+  switch(s.step) {
+    case 1: return s.agentType!==''
+    case 2: return s.agentType==='indiciaire' ? s.profile!=='' : s.horaireBase!==''
+    case 3:
+      if(s.agentType==='indiciaire') return s.profile==='assistante' ? sNum(s.rubrique)>0 : i2e(s.im)>0
+      return true
+    case 4:
+      if(s.agentType==='horaire') {
+        const ok = s.horaireBase==='indice' ? i2e(s.horaireIM)>0 : sNum(s.horaireTaux)>0
+        return ok && s.horaireHours>=HOURS_MIN
+      }
+      return s.monthsWorked>=3
+    default: return true
+  }
+}
+
+// ── Steps ─────────────────────────────────────────────────────────────
+function renderStep1(c) {
+  const tip = getTip(1)
+  c.innerHTML=`<div class="fade-in space-y-5">
+    <div class="p-5 rounded-2xl bg-slate-800/80 border border-emerald-500/30 shadow-xl space-y-3">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">person</span></div>
+        <div><span class="text-slate-400 text-sm">Étape 1/5</span>
+          <h2 class="text-xl font-bold text-white mt-0.5">Type d'agent</h2>
+          <p class="text-slate-400 text-sm mt-1">Choisissez votre mode de rémunération</p>
+        </div>
+      </div>
+      <div class="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/30 flex items-start gap-2">
+        <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+        <p class="text-xs text-slate-300">${tip}</p>
+      </div>
+    </div>
+    <div class="space-y-3">
+      <button onclick="s.agentType='indiciaire';render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.agentType==='indiciaire'?'border-emerald-400 bg-emerald-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-emerald-500/50'}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl ${s.agentType==='indiciaire'?'bg-emerald-500/30':'bg-slate-700/50'}"><span class="material-symbols-outlined ${s.agentType==='indiciaire'?'text-emerald-300':'text-slate-400'} text-xl">work</span></div>
+            <div><h3 class="font-medium ${s.agentType==='indiciaire'?'text-emerald-300':'text-white'}">Indiciaire</h3><p class="text-sm text-slate-400">Agent sur emploi permanent rémunéré sur indice</p></div>
+          </div>
+          ${s.agentType==='indiciaire'?'<span class="material-symbols-outlined text-emerald-400 text-2xl">check_circle</span>':''}
+        </div>
+      </button>
+      <button onclick="s.agentType='horaire';render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.agentType==='horaire'?'border-purple-400 bg-purple-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-purple-500/50'}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl ${s.agentType==='horaire'?'bg-purple-500/30':'bg-slate-700/50'}"><span class="material-symbols-outlined ${s.agentType==='horaire'?'text-purple-300':'text-slate-400'} text-xl">schedule</span></div>
+            <div><h3 class="font-medium ${s.agentType==='horaire'?'text-purple-300':'text-white'}">Horaire</h3><p class="text-sm text-slate-400">Animateurs, écoles, crèches, vacataires...</p></div>
+          </div>
+          ${s.agentType==='horaire'?'<span class="material-symbols-outlined text-purple-400 text-2xl">check_circle</span>':''}
+        </div>
+      </button>
+    </div>
+  </div>`
+}
+
+function renderStep2(c) {
+  const tip = getTip(2)
+  if(s.agentType==='indiciaire') {
+    const profiles=[
+      {id:'permanent',label:'Agent permanent',desc:'Versement en Juin, Novembre et Décembre'},
+      {id:'medecin',label:'Médecin',desc:'Versement en Juin et Novembre (50%/50%)'},
+      {id:'assistante',label:'Assistante maternelle',desc:'Calcul spécifique (rubrique 7587)'}
+    ]
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-emerald-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">work</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 2/5</span><h2 class="text-xl font-bold text-white mt-0.5">Profil</h2><p class="text-slate-400 text-sm mt-1">Sélectionnez votre profil</p></div>
+        </div>
+        <div class="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        ${profiles.map(p=>`<button onclick="s.profile='${p.id}';render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.profile===p.id?'border-emerald-400 bg-emerald-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-emerald-500/50'}">
+          <div class="flex items-center justify-between">
+            <div><h3 class="font-medium ${s.profile===p.id?'text-emerald-300':'text-white'}">${p.label}</h3><p class="text-sm text-slate-400">${p.desc}</p></div>
+            ${s.profile===p.id?'<span class="material-symbols-outlined text-emerald-400 text-2xl">check_circle</span>':''}
+          </div>
+        </button>`).join('')}
+      </div>
+    </div>`
+  } else {
+    const modes=[
+      {id:'indice',label:"En référence à un indice",desc:"Ex: indice 366"},
+      {id:'taux',label:"Sur la base d'un taux horaire",desc:"Ex: 11,50 €/h"}
+    ]
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-purple-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">calculate</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 2/5</span><h2 class="text-xl font-bold text-white mt-0.5">Mode calcul</h2><p class="text-slate-400 text-sm mt-1">Comment êtes-vous rémunéré(e) ?</p></div>
+        </div>
+        <div class="p-3 bg-purple-500/10 rounded-lg border border-purple-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        ${modes.map(m=>`<button onclick="s.horaireBase='${m.id}';render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.horaireBase===m.id?'border-purple-400 bg-purple-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-purple-500/50'}">
+          <div class="flex items-center justify-between">
+            <div><h3 class="font-medium ${s.horaireBase===m.id?'text-purple-300':'text-white'}">${m.label}</h3><p class="text-sm text-slate-400">${m.desc}</p></div>
+            ${s.horaireBase===m.id?'<span class="material-symbols-outlined text-purple-400 text-2xl">check_circle</span>':''}
+          </div>
+        </button>`).join('')}
+      </div>
+    </div>`
+  }
+}
+
+function renderStep3(c) {
+  const tip = getTip(3)
+  if(s.agentType==='indiciaire') {
+    const ti=i2e(s.im), nbi=i2e(s.nbi), ir=(ti+nbi)*IR_RATE
+    let inner
+    if(s.profile==='assistante') {
+      inner=`<div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+        <label class="block text-sm font-medium text-emerald-300 mb-3">Montant rubrique 7587</label>
+        <div class="relative">
+          <input type="text" inputmode="decimal" value="${s.rubrique}" oninput="s.rubrique=this.value;render()" placeholder="Montant brut" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/50"/>
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">€</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-2">Le 13ème mois = rubrique 7587 / 2 (proratisé)</p>
+      </div>`
+    } else {
+      inner=`
+        <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+          <label class="block text-sm font-medium text-emerald-300 mb-3">① Indice Majoré (IM)</label>
+          <input type="text" inputmode="decimal" value="${s.im}" oninput="s.im=this.value;render()" placeholder="ex: 366" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/50"/>
+          ${ti>0?`<p class="text-sm text-emerald-400 mt-2">= ${fmt(ti)} (TI mensuel)</p>`:''}
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+          <label class="block text-sm font-medium text-emerald-300 mb-3">② NBI (Nouvelle Bonification Indiciaire)</label>
+          <input type="text" inputmode="decimal" value="${s.nbi}" oninput="s.nbi=this.value;render()" placeholder="ex: 10 (0 si aucune)" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/50"/>
+          ${nbi>0?`<p class="text-sm text-emerald-400 mt-2">= ${fmt(nbi)}</p>`:''}
+        </div>
+        ${ti>0?`<div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30">
+          <p class="text-sm font-medium text-emerald-300 mb-2">📊 Récapitulatif mensuel</p>
+          <div class="space-y-1 text-sm">
+            <div class="flex justify-between text-slate-300"><span>TI</span><span class="text-emerald-400">${fmt(ti)}</span></div>
+            <div class="flex justify-between text-slate-300"><span>NBI</span><span class="text-emerald-400">${fmt(nbi)}</span></div>
+            <div class="flex justify-between text-slate-300"><span>IR (3%)</span><span class="text-emerald-400">${fmt(ir)}</span></div>
+            <div class="border-t border-emerald-500/30 pt-1 mt-1 flex justify-between font-medium"><span class="text-white">Total base</span><span class="text-emerald-300">${fmt(ti+nbi+ir)}</span></div>
+          </div>
+        </div>`:''}
+      `
+    }
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-emerald-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">calculate</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 3/5</span><h2 class="text-xl font-bold text-white mt-0.5">Données</h2><p class="text-slate-400 text-sm mt-1">Renseignez vos indices</p></div>
+        </div>
+        <div class="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-4">${inner}</div>
+    </div>`
+  } else {
+    // Horaire: période
+    const periodes=[
+      {id:'juin',label:'Versement de Juin',desc:'Heures de Novembre à Avril'},
+      {id:'novembre',label:'Versement de Novembre',desc:'Heures de Mai à Octobre'}
+    ]
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-purple-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">calendar_month</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 3/5</span><h2 class="text-xl font-bold text-white mt-0.5">Période</h2><p class="text-slate-400 text-sm mt-1">Chaque période correspond à 6 mois de travail</p></div>
+        </div>
+        <div class="p-3 bg-purple-500/10 rounded-lg border border-purple-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-3">
+        ${periodes.map(p=>`<button onclick="s.horairePeriode='${p.id}';render()" class="w-full p-5 rounded-xl border-2 text-left transition-all ${s.horairePeriode===p.id?'border-purple-400 bg-purple-500/20':'border-slate-600/50 bg-slate-800/30 hover:border-purple-500/50'}">
+          <div class="flex items-center justify-between">
+            <div><h3 class="font-medium ${s.horairePeriode===p.id?'text-purple-300':'text-white'}">${p.label}</h3><p class="text-sm text-slate-400">${p.desc}</p></div>
+            ${s.horairePeriode===p.id?'<span class="material-symbols-outlined text-purple-400 text-2xl">check_circle</span>':''}
+          </div>
+        </button>`).join('')}
+      </div>
+    </div>`
+  }
+}
+
+function renderStep4(c) {
+  const tip = getTip(4)
+  if(s.agentType==='indiciaire') {
+    const pg=((s.tempsEmploi/100)*(s.monthsWorked/12)*100).toFixed(1)
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-emerald-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">schedule</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 4/5</span><h2 class="text-xl font-bold text-white mt-0.5">Temps de travail</h2><p class="text-slate-400 text-sm mt-1">Ces éléments proratisent votre 13ème mois</p></div>
+        </div>
+        <div class="p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+          <label class="block text-sm font-medium text-emerald-300 mb-4">Temps de travail</label>
+          <input type="range" min="50" max="100" value="${s.tempsEmploi}" oninput="s.tempsEmploi=Number(this.value);document.getElementById('temps-val').textContent=this.value+'%';recomputeFloatBadge()" class="w-full"/>
+          <div class="flex justify-between items-center mt-3">
+            <span class="text-xs text-slate-500">50%</span>
+            <span class="px-4 py-1.5 bg-emerald-500/20 text-emerald-300 font-medium rounded-full text-sm" id="temps-val">${s.tempsEmploi}%</span>
+            <span class="text-xs text-slate-500">100%</span>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+          <label class="block text-sm font-medium text-emerald-300 mb-3">Mois travaillés sur l'année</label>
+          <div class="flex items-center gap-4">
+            <button onclick="s.monthsWorked=Math.max(0,s.monthsWorked-1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">-</button>
+            <div class="flex-1 text-center"><span class="text-4xl font-light text-white">${s.monthsWorked}</span><span class="text-lg text-slate-400 ml-1">/ 12</span></div>
+            <button onclick="s.monthsWorked=Math.min(12,s.monthsWorked+1);render()" class="w-12 h-12 rounded-lg bg-slate-700/50 text-white hover:bg-slate-600/50 transition-colors text-xl">+</button>
+          </div>
+          ${s.monthsWorked<3?`<p class="text-xs text-amber-400 mt-3 flex items-center gap-1"><span class="material-symbols-outlined text-sm">info</span>Minimum 3 mois requis pour être éligible</p>`:''}
+        </div>
+        <div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30">
+          <p class="text-sm text-emerald-300 flex items-center gap-2"><span class="material-symbols-outlined text-sm">bar_chart</span>Prorata appliqué : <strong>${pg}%</strong></p>
+        </div>
+      </div>
+    </div>`
+  } else {
+    const ti=i2e(s.horaireIM), ir=ti*IR_RATE
+    let baseInput
+    if(s.horaireBase==='indice') {
+      baseInput=`<div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+        <label class="block text-sm font-medium text-purple-300 mb-3">Indice majoré (IM)</label>
+        <input type="text" inputmode="decimal" value="${s.horaireIM}" oninput="s.horaireIM=this.value;render()" placeholder="ex: 366" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50"/>
+        ${ti>0?`<div class="mt-2 text-sm text-purple-400 space-y-1"><p>TI mensuel : ${fmt(ti)}</p><p>IR (3%) : ${fmt(ir)}</p></div>`:''}
+      </div>`
+    } else {
+      baseInput=`
+      <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+        <label class="block text-sm font-medium text-purple-300 mb-3">Taux horaire brut (€/h)</label>
+        <div class="relative">
+          <input type="text" inputmode="decimal" value="${s.horaireTaux}" oninput="s.horaireTaux=this.value;render()" placeholder="ex: 11,50" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50"/>
+          <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">€/h</span>
+        </div>
+      </div>
+      <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30 accent-purple">
+        <label class="block text-sm font-medium text-purple-300 mb-3">Majoration congés payés</label>
+        <input type="range" min="0" max="15" value="${s.horaireConges}" oninput="s.horaireConges=Number(this.value);document.getElementById('conges-val').textContent='+'+this.value+'%'" class="w-full"/>
+        <div class="flex justify-between items-center mt-2">
+          <span class="text-xs text-slate-500">0%</span>
+          <span class="px-4 py-1.5 bg-purple-500/20 text-purple-300 font-medium rounded-full text-sm" id="conges-val">+${s.horaireConges}%</span>
+          <span class="text-xs text-slate-500">15%</span>
+        </div>
+      </div>`
+    }
+    const ratio=(Math.min(s.horaireHours,HOURS_CAP)/HOURS_CAP*100).toFixed(1)
+    c.innerHTML=`<div class="fade-in space-y-5">
+      <div class="p-5 rounded-2xl bg-slate-800/80 border border-purple-500/30 shadow-xl space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 shrink-0"><span class="material-symbols-outlined text-white text-xl">schedule</span></div>
+          <div><span class="text-slate-400 text-sm">Étape 4/5</span><h2 class="text-xl font-bold text-white mt-0.5">Heures travaillées</h2><p class="text-slate-400 text-sm mt-1">Sur la période ${s.horairePeriode==='juin'?'Nov → Avril':'Mai → Octobre'}</p></div>
+        </div>
+        <div class="p-3 bg-purple-500/10 rounded-lg border border-purple-500/30 flex items-start gap-2">
+          <span class="material-symbols-outlined text-amber-400 text-base mt-0.5">info</span>
+          <p class="text-xs text-slate-300">${tip}</p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+          <label class="block text-sm font-medium text-purple-300 mb-3">Nombre d'heures rémunérées</label>
+          <input type="number" min="0" value="${s.horaireHours}" oninput="s.horaireHours=Math.max(0,Number(this.value)||0);render()" class="w-full px-4 py-3 bg-slate-900/50 border border-slate-600/50 rounded-lg text-white text-lg outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50"/>
+          <div class="flex justify-between mt-2 text-xs text-slate-400"><span>Minimum : ${HOURS_MIN}h</span><span>Maximum : ${HOURS_CAP}h</span></div>
+          ${s.horaireHours<HOURS_MIN?`<p class="text-xs text-amber-400 mt-1 flex items-center gap-1"><span class="material-symbols-outlined text-sm">info</span>Minimum ${HOURS_MIN}h requis</p>`:''}
+          ${s.horaireHours>HOURS_CAP?`<p class="text-xs text-blue-400 mt-1">Plafonné à ${HOURS_CAP}h pour le calcul</p>`:''}
+        </div>
+        ${baseInput}
+        ${s.horaireHours>=HOURS_MIN?`<div class="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
+          <p class="text-sm text-purple-300">Ratio heures : <strong>${ratio}%</strong> <span class="text-slate-400 text-xs">(${Math.min(s.horaireHours,HOURS_CAP)}h / ${HOURS_CAP}h)</span></p>
+        </div>`:''}
+      </div>
+    </div>`
+  }
+}
+
+function renderStep5(c, result) {
+  if(!result) {
+    c.innerHTML=`<div class="fade-in text-center py-12">
+      <span class="material-symbols-outlined text-amber-400 text-6xl">help</span>
+      <h3 class="text-lg font-medium text-white mt-3 mb-2">Données insuffisantes</h3>
+      <p class="text-slate-400 text-sm">Veuillez compléter les étapes précédentes pour obtenir votre estimation.</p>
+      <button onclick="s.step=1;render()" class="mt-6 px-6 py-2 bg-slate-700/50 text-white rounded-lg hover:bg-slate-600/50 transition-colors">Recommencer</button>
+    </div>`
+    return
+  }
+  const acc = accentColor()
+  const accClass = acc==='emerald' ? 'emerald' : 'purple'
+  let breakdownHTML
+  if(s.profile==='permanent') {
+    breakdownHTML = result.breakdown.map(item=>{
+      const pf = result.compRem*item.ratio, pv = result.primeSem*item.ratio
+      return `<div class="bg-slate-900/30 rounded-lg p-3">
+        <div class="flex items-center justify-between"><div><p class="text-white font-medium">${item.month}</p><p class="text-xs text-slate-400">${item.note}</p></div><p class="text-lg font-medium text-${accClass}-400">${fmt(item.amount)}</p></div>
+        <div class="mt-2 text-xs text-slate-300 space-y-0.5">
+          <div><strong>Rubrique 7447 (Compl. rémunération TIT) :</strong> ${fmt(pf)}</div>
+          <div><strong>Rubrique 8445 (Prime semestrielle TIT) :</strong> ${fmt(pv)}</div>
+        </div>
+      </div>`
+    }).join('')
+  } else {
+    breakdownHTML = result.breakdown.map(item=>`
+      <div class="flex items-center justify-between p-3 bg-slate-900/30 rounded-lg">
+        <div><p class="text-white font-medium">${item.month}</p><p class="text-xs text-slate-400">${item.note||''}</p></div>
+        <p class="text-lg font-medium text-${accClass}-400">${fmt(item.amount)}</p>
+      </div>`).join('')
+  }
+  let ctxHTML = ''
+  if(result.ctx) {
+    if(s.agentType==='indiciaire' && result.ctx.baseMensuelle) {
+      ctxHTML=`<p>• Base mensuelle : ${fmt(result.ctx.baseMensuelle)}</p>
+        <p>• Prorata temps : ${(result.ctx.tr*100).toFixed(0)}%</p>
+        <p>• Prorata année : ${(result.ctx.pa*100).toFixed(0)}%</p>
+        <p>• Prorata global : ${(result.ctx.pg*100).toFixed(1)}%</p>`
+    } else if(result.ctx.h) {
+      ctxHTML=`<p>• Heures retenues : ${result.ctx.h}h / ${HOURS_CAP}h max</p>
+        <p>• Ratio : ${(result.ctx.ratio*100).toFixed(1)}%</p>
+        <p>• Période : ${result.ctx.periode}</p>`
+    }
+  }
+  c.innerHTML=`<div class="fade-in space-y-5">
+    <div class="text-center"><span class="material-symbols-outlined text-${accClass}-400 text-5xl">auto_awesome</span>
+      <h2 class="text-xl font-light text-white mt-2">Votre 13ème mois estimé</h2>
+      <p class="text-${accClass}-300/70 text-sm">${s.agentType==='indiciaire'?'Profil : '+s.profile:'Mode : '+s.horaireBase}</p>
+    </div>
+    <div class="bg-gradient-to-br from-${accClass}-500/20 to-${accClass}-600/10 rounded-2xl p-6 border border-${accClass}-500/30">
+      <p class="text-xs uppercase tracking-wider text-${accClass}-300 mb-2">Total estimé</p>
+      <p class="text-5xl font-light text-white">${fmt(result.total)}</p>
+      <div class="grid grid-cols-2 gap-4 mt-5">
+        <div class="bg-slate-900/30 rounded-xl p-4"><p class="text-xs text-slate-400">Complément de rémunération</p><p class="text-lg font-medium text-${accClass}-300">${fmt(result.compRem)}</p></div>
+        <div class="bg-slate-900/30 rounded-xl p-4"><p class="text-xs text-slate-400">Prime semestrielle</p><p class="text-lg font-medium text-${accClass}-300">${fmt(result.primeSem)}</p></div>
+      </div>
+    </div>
+    <div class="bg-slate-800/50 rounded-xl p-5 border border-slate-600/30">
+      <p class="text-sm font-medium text-white mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-base text-slate-400">calendar_month</span>Ventilation par échéance (BRUT)</p>
+      <div class="space-y-2">${breakdownHTML}</div>
+    </div>
+    ${ctxHTML ? `<div class="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
+      <p class="text-sm font-medium text-blue-300 mb-2 flex items-center gap-2"><span class="material-symbols-outlined text-base">info</span>Détails du calcul</p>
+      <div class="text-xs text-blue-200/80 space-y-1">${ctxHTML}</div>
+    </div>` : ''}
+    <div class="bg-amber-500/10 rounded-xl p-4 border border-amber-500/30">
+      <p class="text-sm text-amber-300 flex items-start gap-2"><span class="material-symbols-outlined text-base mt-0.5 shrink-0">info</span><span><strong>Simulateur informatif uniquement</strong><br><span class="text-amber-200/70 text-xs">Seuls les collègues de la GCR effectuent le calcul officiel.</span></span></p>
+    </div>
+    <button onclick="resetCalc()" class="w-full py-3 bg-slate-700/50 text-white rounded-xl hover:bg-slate-600/50 transition-colors font-light">↻ Nouvelle simulation</button>
+  </div>`
+}
+
+// ── Tips ──────────────────────────────────────────────────────────────
+function getTip(step) {
+  if(s.agentType==='indiciaire') {
+    const tips = {
+      1:"Le mode indiciaire concerne les agents sur emploi permanent rémunérés sur la base d'un indice.",
+      2:"Votre profil détermine le calendrier de versement de votre 13ème mois.",
+      3:"Retrouvez votre Indice Majoré (IM) et NBI sur votre fiche de paie. La conversion utilise le point d'indice à 4,92278€.",
+      4:"Le 13ème mois est proratisé selon votre temps de travail et le nombre de mois travaillés dans l'année.",
+      5:"Ce montant est une estimation. Seule la GCR effectue le calcul officiel."
+    }
+    return tips[step] || ''
+  } else {
+    const tips = {
+      1:"Le mode horaire concerne les animateurs, écoles, crèches, vacataires...",
+      2:"Choisissez selon que vous êtes rémunéré sur un indice de référence ou un taux horaire fixe.",
+      3:"Juin = heures de Nov à Avril. Novembre = heures de Mai à Octobre.",
+      4:"Minimum 455h sur la période pour être éligible. Maximum plafonné à 910h (équivalent 6 mois temps complet).",
+      5:"Ce montant est une estimation. Seule la GCR effectue le calcul officiel."
+    }
+    return tips[step] || ''
+  }
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+function nextStep() { if(s.step<5 && checkCanNext()){s.step++;render()} }
+function prevStep() { if(s.step>1){s.step--;render()} }
+function recomputeFloatBadge() {
+  const result = getResult()
+  const badge = document.getElementById('float-badge')
+  const famt = document.getElementById('float-amount')
+  if(result && result.total>0 && s.step<5) {
+    badge.classList.remove('hidden')
+    famt.textContent = fmt(result.total)
+  }
+}
+function resetCalc() {
+  s.step=1;s.agentType='';s.profile='';s.im='';s.nbi='';s.tempsEmploi=100;s.monthsWorked=12;s.rubrique=''
+  s.horaireBase='';s.horaireIM='';s.horaireTaux='';s.horaireConges=10;s.horaireHours=HOURS_MIN;s.horairePeriode='juin';s.horaireAnciennete=6
+  render()
+}
+
+render()
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

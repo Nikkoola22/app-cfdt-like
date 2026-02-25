@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grilles de rémunération · CFDT Gennevilliers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#e25b12",
+            "background-light": "#f8f6f6",
+            "background-dark": "#221610",
+          },
+          fontFamily: { "display": ["Public Sans", "Noto Sans", "sans-serif"] },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-orange-100 dark:border-orange-900/30 px-4 py-3 flex items-center gap-3">
+  <a href="index.html" class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-300 hover:bg-orange-100 dark:hover:bg-orange-900/20 transition-colors shrink-0">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </a>
+  <div class="flex items-center gap-3 flex-1 min-w-0">
+    <div class="size-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs shadow-md shadow-orange-500/20">CFDT</div>
+    <div>
+      <h2 class="text-base font-bold leading-tight text-slate-900 dark:text-white">Grilles de rémunération</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Filières FPT</p>
+    </div>
+  </div>
+</header>
+
+<!-- Intro banner -->
+<div class="bg-gradient-to-br from-primary to-orange-600 text-white px-4 py-5">
+  <p class="text-sm leading-relaxed opacity-90">
+    Sélectionnez votre filière ou métier pour accéder aux grilles indiciaires et aux informations spécifiques à votre domaine d'activité au sein de la Fonction Publique Territoriale.
+  </p>
+</div>
+
+<!-- Main Content -->
+<main class="flex-1 pb-28 px-4 pt-6">
+
+  <div class="grid grid-cols-1 gap-4">
+
+    <!-- Filière Culturelle -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-culturelle/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">theater_comedy</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Culturelle</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Culture, patrimoine, bibliothèques, musées et activités artistiques.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Emplois Fonctionnels -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/metiers-de-direction/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">emoji_events</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Emplois Fonctionnels &amp; Experts</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Direction, encadrement supérieur et expertise technique de haut niveau.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Filière Administrative -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-administrative/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">description</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Administrative</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Administrateurs, attachés, rédacteurs et adjoints administratifs territoriaux.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Filière Technique -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-technique/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">construction</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Technique</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Ingénieurs, techniciens et agents spécialisés dans les infrastructures et l'environnement.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Filière Animation -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-animation/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">groups</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Animation</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Animateurs territoriaux, coordinateurs d'activités socio-éducatives et culturelles.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Filière Sportive -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-sportive/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">sports</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Sportive</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Conseillers et éducateurs territoriaux des activités physiques et sportives.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+    <!-- Filière Médico-Sociale -->
+    <a href="https://interco.cfdt.fr/vos-metiers/fonction-publique-territoriale/filiere-medico-sociale/"
+       target="_blank" rel="noopener"
+       class="group flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-primary/30 transition-all">
+      <div class="size-14 shrink-0 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+        <span class="material-symbols-outlined text-[28px]">favorite</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-slate-900 dark:text-white text-sm mb-0.5">Filière Médico-Sociale</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Professionnels de la santé, du social et de l'aide à la personne dans les collectivités.</p>
+      </div>
+      <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-primary transition-colors shrink-0">chevron_right</span>
+    </a>
+
+  </div>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 w-full bg-background-light dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 px-6 pb-6 pt-3 flex justify-between items-center z-50">
+  <a data-nav="index.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="index.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">home</span></div>
+    <span class="text-[10px] font-medium">Accueil</span>
+  </a>
+  <a data-nav="outils.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="outils.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">calculate</span></div>
+    <span class="text-[10px] font-medium">Outils</span>
+  </a>
+  <button onclick="window.openChat?.()" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">smart_toy</span></div>
+    <span class="text-[10px] font-medium">Assistant</span>
+  </button>
+  <a data-nav="contact.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="contact.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">mail</span></div>
+    <span class="text-[10px] font-medium">Contact</span>
+  </a>
+</nav>
+
+<script src="shared.js"></script>
+</body>
+</html>

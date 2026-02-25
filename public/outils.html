@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Outils &amp; Simulateurs · CFDT Gennevilliers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#e25b12",
+            "primary-dark": "#b0430b",
+            "primary-light": "#fbdccf",
+            "background-light": "#f8f6f6",
+            "background-dark": "#221610",
+          },
+          fontFamily: { "display": ["Public Sans", "sans-serif"] },
+          borderRadius: { "DEFAULT": "0.25rem","lg": "0.5rem","xl": "0.75rem","full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,.1); border-radius: 20px; }
+    input[type="number"],-webkit-inner-spin-button { -webkit-appearance: none; }
+    body { min-height: max(884px, 100dvh); }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased selection:bg-primary selection:text-white pb-28">
+
+<!-- Header -->
+<div class="sticky top-0 z-50 flex items-center justify-between bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center justify-center size-10 rounded-full bg-primary/10 text-primary">
+      <span class="material-symbols-outlined text-2xl">calculate</span>
+    </div>
+    <h1 class="text-lg font-bold leading-tight tracking-tight">Outils CFDT</h1>
+  </div>
+  <a href="index.html" class="flex items-center justify-center size-10 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </a>
+</div>
+
+<!-- Main Content -->
+<main class="flex flex-col gap-6 px-4 pt-6">
+
+  <!-- Hero -->
+  <!-- FAQ Section -->
+  <div class="pt-4">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">FAQ Pratique</h2>
+      <a class="text-sm font-medium text-primary hover:text-primary-dark" href="#">Tout voir</a>
+    </div>
+    <div class="space-y-3">
+      <details class="group bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex cursor-pointer items-center justify-between gap-1.5 p-4">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center size-8 rounded-full bg-orange-100 dark:bg-orange-900/30 text-primary shrink-0"><span class="material-symbols-outlined text-lg">gavel</span></div>
+            <span class="font-medium text-sm">Quels sont mes droits de grève ?</span>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 transition group-open:-rotate-180">expand_more</span>
+        </summary>
+        <div class="px-4 pb-4 pt-0">
+          <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400 pl-[44px]">Tout agent public peut faire grève. Un préavis doit être déposé 5 jours avant par une organisation syndicale. Des retenues sur salaire s'appliquent (1/30ème par jour).</p>
+        </div>
+      </details>
+      <details class="group bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex cursor-pointer items-center justify-between gap-1.5 p-4">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center size-8 rounded-full bg-orange-100 dark:bg-orange-900/30 text-primary shrink-0"><span class="material-symbols-outlined text-lg">calendar_month</span></div>
+            <span class="font-medium text-sm">Congés et RTT : le calcul</span>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 transition group-open:-rotate-180">expand_more</span>
+        </summary>
+        <div class="px-4 pb-4 pt-0">
+          <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400 pl-[44px]">Le calcul des congés se fait sur l'année civile. Vous avez droit à 25 jours de congés annuels minimum pour une année complète de service, plus 2 jours de fractionnement possibles.</p>
+        </div>
+      </details>
+      <details class="group bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex cursor-pointer items-center justify-between gap-1.5 p-4">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center size-8 rounded-full bg-orange-100 dark:bg-orange-900/30 text-primary shrink-0"><span class="material-symbols-outlined text-lg">medical_services</span></div>
+            <span class="font-medium text-sm">Arrêt maladie et jour de carence</span>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 transition group-open:-rotate-180">expand_more</span>
+        </summary>
+        <div class="px-4 pb-4 pt-0">
+          <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400 pl-[44px]">Le jour de carence s'applique au premier jour de congé de maladie ordinaire. Vous n'êtes pas rémunéré pour cette journée, sauf exceptions (accident de travail, maladie pro…).</p>
+        </div>
+      </details>
+      <details class="group bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+        <summary class="flex cursor-pointer items-center justify-between gap-1.5 p-4">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center size-8 rounded-full bg-orange-100 dark:bg-orange-900/30 text-primary shrink-0"><span class="material-symbols-outlined text-lg">savings</span></div>
+            <span class="font-medium text-sm">Qu'est-ce que le RIFSEEP ?</span>
+          </div>
+          <span class="material-symbols-outlined text-slate-400 transition group-open:-rotate-180">expand_more</span>
+        </summary>
+        <div class="px-4 pb-4 pt-0">
+          <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400 pl-[44px]">Le RIFSEEP (régime indemnitaire tenant compte des fonctions, des sujétions, de l'expertise et de l'engagement professionnel) remplace la plupart des primes. Il comprend l'IFSE (part fixe) et le CIA (part variable annuelle).</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Advanced Calculators -->
+  <div class="pt-4">
+    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-1">Calculateurs Avancés</h2>
+    <p class="text-slate-500 dark:text-slate-400 text-sm mb-4">Simulations détaillées pas à pas</p>
+    <div class="space-y-3">
+      <a href="calculateur-13eme.html" class="flex items-center gap-4 p-4 bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 hover:border-emerald-400/50 dark:hover:border-emerald-500/40 hover:shadow-md transition-all group">
+        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 shrink-0">
+          <span class="material-symbols-outlined text-2xl">euro</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-slate-800 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">13ème Mois</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Indiciaires &amp; horaires – 5 étapes</p>
+        </div>
+        <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-emerald-400 transition-colors">chevron_right</span>
+      </a>
+      <a href="calculateur-cia.html" class="flex items-center gap-4 p-4 bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 hover:border-blue-400/50 dark:hover:border-blue-500/40 hover:shadow-md transition-all group">
+        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shrink-0">
+          <span class="material-symbols-outlined text-2xl">trending_up</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-slate-800 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">CIA – Complément Indemnitaire Annuel</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Évaluation, absences, week-ends – 5 étapes</p>
+        </div>
+        <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-blue-400 transition-colors">chevron_right</span>
+      </a>
+      <a href="calculateur-primes.html" class="flex items-center gap-4 p-4 bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 hover:border-violet-400/50 dark:hover:border-violet-500/40 hover:shadow-md transition-all group">
+        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 shrink-0">
+          <span class="material-symbols-outlined text-2xl">savings</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-slate-800 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">Primes RIFSEEP</h3>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">IFSE1 + IFSE2 + IFSE3 + Spéciales – 6 étapes</p>
+        </div>
+        <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 group-hover:text-violet-400 transition-colors">chevron_right</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Simulateur de Salaire -->
+  <div class="pt-4">
+    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-2">Simulateur de Salaire</h2>
+    <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+      Estimez rapidement votre salaire net à partir du brut. Cet outil est calibré pour les agents municipaux (contractuels et titulaires).
+    </p>
+  </div>
+
+  <!-- Simulator Card -->
+  <div class="bg-white dark:bg-[#2a1d17] rounded-xl p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+    <form id="calc-form" class="space-y-5" onsubmit="event.preventDefault(); calculer();">
+
+      <!-- Input: Salaire Brut -->
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300" for="salaire-brut">Salaire Brut Mensuel (€)</label>
+        <div class="relative">
+          <input class="block w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] p-4 text-base focus:border-primary focus:ring-2 focus:ring-primary dark:focus:border-primary dark:text-white shadow-sm transition-colors" id="salaire-brut" placeholder="Ex: 2150" type="number" min="0" step="1" oninput="resetResult()"/>
+          <div class="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none">
+            <span class="text-slate-400 font-medium">€</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input: Statut -->
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Votre Statut</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input checked class="peer sr-only" name="statut" type="radio" value="titulaire" onchange="resetResult()"/>
+            <div class="flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] p-3 text-sm font-medium text-slate-600 dark:text-slate-400 peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary transition-all">Titulaire</div>
+          </label>
+          <label class="cursor-pointer">
+            <input class="peer sr-only" name="statut" type="radio" value="contractuel" onchange="resetResult()"/>
+            <div class="flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] p-3 text-sm font-medium text-slate-600 dark:text-slate-400 peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary transition-all">Contractuel</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-700 dark:text-slate-300">Prime de service incluse ?</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-prime" class="sr-only peer" type="checkbox" onchange="resetResult()"/>
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </label>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-700 dark:text-slate-300">Inclure 13ème mois (lissé)</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-13" class="sr-only peer" type="checkbox" onchange="resetResult()"/>
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <button class="w-full flex items-center justify-center gap-2 rounded-lg bg-primary py-3.5 px-4 text-center text-base font-bold text-white shadow-md shadow-primary/20 hover:bg-primary-dark active:scale-[0.98] transition-all" type="submit">
+        Calculer mon Net
+        <span class="material-symbols-outlined text-xl">arrow_forward</span>
+      </button>
+    </form>
+
+    <!-- Result -->
+    <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Estimation Net / Mois</p>
+      <div id="result-net" class="text-3xl font-extrabold text-slate-900 dark:text-white transition-all">--- €</div>
+      <div id="result-details" class="hidden mt-3 space-y-1 text-xs text-slate-500 dark:text-slate-400 text-left bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3"></div>
+      <p class="text-xs text-slate-400 mt-3 italic">*Estimation indicative non contractuelle. Taux appliqués : fonction publique territoriale 2024.</p>
+    </div>
+  </div>
+
+  <!-- Helpful Links -->
+  <div class="pt-4 pb-8">
+    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Liens Utiles</h2>
+    <div class="grid grid-cols-2 gap-3">
+      <a class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 text-center hover:bg-slate-50 dark:hover:bg-[#32241e] transition-colors" href="https://www.cdg31.fr/sites/default/files/guide_des_primes_2025.pdf" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined text-3xl text-primary">description</span>
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">Guide des Primes</span>
+      </a>
+      <a class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 text-center hover:bg-slate-50 dark:hover:bg-[#32241e] transition-colors" href="espace-adherents.html">
+        <span class="material-symbols-outlined text-3xl text-primary">contact_support</span>
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">Contacter un élu</span>
+      </a>
+      <a class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 text-center hover:bg-slate-50 dark:hover:bg-[#32241e] transition-colors" href="https://cfdt.fr" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined text-3xl text-primary">language</span>
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">CFDT nationale</span>
+      </a>
+      <a class="flex flex-col items-center justify-center gap-2 p-4 bg-white dark:bg-[#2a1d17] rounded-lg border border-slate-100 dark:border-slate-800 text-center hover:bg-slate-50 dark:hover:bg-[#32241e] transition-colors" href="https://www.ville-gennevilliers.fr" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined text-3xl text-primary">location_city</span>
+        <span class="text-sm font-medium text-slate-800 dark:text-slate-200">Ville de Gennevilliers</span>
+      </a>
+    </div>
+  </div>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 z-50 w-full bg-white dark:bg-[#1a110d] border-t border-slate-100 dark:border-slate-800">
+  <div class="flex h-16 justify-between items-center px-4 max-w-lg mx-auto">
+    <a data-nav="index.html" class="group flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 hover:text-primary transition-colors" href="index.html">
+      <span class="material-symbols-outlined text-2xl">home</span>
+      <span class="text-[10px] font-medium">Accueil</span>
+    </a>
+    <a data-nav="outils.html" class="group flex flex-1 flex-col items-center justify-center gap-1 text-primary relative" href="outils.html">
+      <div class="absolute -top-10 bg-primary shadow-lg shadow-primary/30 rounded-full p-3 border-4 border-background-light dark:border-background-dark">
+        <span class="material-symbols-outlined text-2xl text-white">calculate</span>
+      </div>
+      <div class="h-6"></div>
+      <span class="text-[10px] font-bold mt-1">Outils</span>
+    </a>
+    <button onclick="window.openChat?.()" class="group flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 hover:text-primary transition-colors">
+      <span class="material-symbols-outlined text-2xl">smart_toy</span>
+      <span class="text-[10px] font-medium">Assistant</span>
+    </button>
+    <a data-nav="contact.html" class="group flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 hover:text-primary transition-colors" href="contact.html">
+      <span class="material-symbols-outlined text-2xl">mail</span>
+      <span class="text-[10px] font-medium">Contact</span>
+    </a>
+  </div>
+</nav>
+<div class="h-6 w-full bg-white dark:bg-[#1a110d] fixed bottom-0 left-0 z-40"></div>
+
+<script>
+// ── Taux de cotisations simplifiés (FPT 2024) ─────────────────────
+const TAUX = {
+  titulaire: {
+    retraite: 11.10,   // CNRACL
+    csg: 6.80,         // CSG déductible
+    crds: 0.50,        // CRDS
+    contribution_solidarite: 1.00,
+    label: 'CNRACL 11.10 % + CSG/CRDS 7.30 % + contribution solidarité 1 %'
+  },
+  contractuel: {
+    retraite: 4.00,    // IRCANTEC tranche A
+    csg: 6.80,
+    crds: 0.50,
+    chomage: 2.40,
+    contribution_solidarite: 1.00,
+    label: 'IRCANTEC 4 % + CSG/CRDS 7.30 % + chômage 2.40 % + contribution solidarité 1 %'
+  }
+};
+
+// Prime de service titulaire ≈ 17% du traitement brut (annuellement → lissé)
+const PRIME_SERVICE_TAUX = 0.17 / 12;
+
+function fmt(n) {
+  return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+
+function resetResult() {
+  document.getElementById('result-net').textContent = '--- €';
+  document.getElementById('result-net').className = 'text-3xl font-extrabold text-slate-900 dark:text-white transition-all';
+  document.getElementById('result-details').classList.add('hidden');
+}
+
+function calculer() {
+  const brut = parseFloat(document.getElementById('salaire-brut').value);
+  if (!brut || brut <= 0) {
+    alert('Veuillez saisir un salaire brut valide.');
+    return;
+  }
+
+  const statut = document.querySelector('input[name="statut"]:checked').value;
+  const avecPrime = document.getElementById('toggle-prime').checked;
+  const avec13 = document.getElementById('toggle-13').checked;
+  const taux = TAUX[statut];
+
+  // Cotisations salariales totales
+  let totalCotis = taux.retraite + taux.csg + taux.crds + (taux.chomage || 0) + taux.contribution_solidarite;
+
+  // Assiette CSG/CRDS = 98.25% du brut (après abattement de 1.75%)
+  // Approximation simplifiée : on applique tout au brut
+  let deduction = brut * (totalCotis / 100);
+
+  let net = brut - deduction;
+
+  // Prime de service (titulaire uniquement, si activée)
+  let primeService = 0;
+  if (avecPrime && statut === 'titulaire') {
+    primeService = brut * PRIME_SERVICE_TAUX;
+    net += primeService;
+  }
+
+  // 13ème mois lissé : brut/12 × (1 - totalCotis/100)
+  let treizieme = 0;
+  if (avec13) {
+    treizieme = (brut / 12) * (1 - totalCotis / 100);
+    net += treizieme;
+  }
+
+  // Affichage
+  const resultEl = document.getElementById('result-net');
+  resultEl.textContent = fmt(net);
+  resultEl.className = 'text-3xl font-extrabold text-primary transition-all';
+
+  // Détails
+  const detailsEl = document.getElementById('result-details');
+  let html = `<div class="font-semibold text-slate-600 dark:text-slate-300 mb-1">Détail du calcul :</div>`;
+  html += `<div class="flex justify-between"><span>Brut mensuel</span><span class="font-medium">${fmt(brut)}</span></div>`;
+  html += `<div class="flex justify-between text-red-500"><span>Cotisations (${totalCotis.toFixed(2)} %)</span><span>− ${fmt(deduction)}</span></div>`;
+  if (avecPrime && primeService > 0) {
+    html += `<div class="flex justify-between text-green-600"><span>Prime de service (lissée)</span><span>+ ${fmt(primeService)}</span></div>`;
+  }
+  if (avec13 && treizieme > 0) {
+    html += `<div class="flex justify-between text-green-600"><span>13ème mois (lissé)</span><span>+ ${fmt(treizieme)}</span></div>`;
+  }
+  html += `<div class="border-t border-slate-200 dark:border-slate-600 mt-1 pt-1 flex justify-between font-bold text-slate-900 dark:text-white"><span>Net estimé</span><span>${fmt(net)}</span></div>`;
+  html += `<div class="mt-2 text-[10px] text-slate-400 italic">${taux.label}</div>`;
+
+  detailsEl.innerHTML = html;
+  detailsEl.classList.remove('hidden');
+}
+</script>
+
+<script src="shared.js"></script>
+</body>
+</html>

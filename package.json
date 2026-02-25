@@ -1,0 +1,19 @@
+{
+  "name": "cfdt-gennevilliers-app",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Application CFDT Gennevilliers – frontend Stitch + backend RH-cfdt",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.1.5",
+    "node-fetch": "^2.6.7",
+    "xml2js": "^0.6.2"
+  }
+}

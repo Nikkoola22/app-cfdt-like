@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact · CFDT Gennevilliers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#e25b12",
+            "background-light": "#f8f6f6",
+            "background-dark": "#221610",
+          },
+          fontFamily: { "display": ["Public Sans", "Noto Sans", "sans-serif"] },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { min-height: max(884px, 100dvh); }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    #rss-track { display: inline-flex; white-space: nowrap; animation: marquee var(--dur, 60s) linear infinite; }
+    #rss-track:hover { animation-play-state: paused; }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-orange-100 dark:border-orange-900/30 px-4 py-3 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <div class="size-10 shrink-0 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs shadow-md shadow-orange-500/20">CFDT</div>
+    <h2 class="text-lg font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Contact</h2>
+  </div>
+  <a href="index.html" class="flex items-center justify-center size-10 rounded-full text-slate-600 dark:text-slate-300 hover:bg-orange-100 dark:hover:bg-orange-900/20 transition-colors">
+    <span class="material-symbols-outlined">arrow_back</span>
+  </a>
+</header>
+
+<!-- RSS Ticker -->
+<div class="relative bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-700 text-white overflow-hidden h-12 flex items-center border-b border-blue-500/30 z-40">
+  <div class="absolute left-0 top-0 h-full w-32 flex items-center justify-center bg-indigo-800 z-10 shrink-0">
+    <span class="material-symbols-outlined text-cyan-300 text-sm animate-pulse mr-1">rss_feed</span>
+    <span class="text-xs font-semibold tracking-widest text-white uppercase">Actu</span>
+  </div>
+  <div class="overflow-hidden ml-32 flex-1">
+    <div id="rss-track" class="inline-flex items-center text-sm" style="--dur:60s">
+      <span class="text-slate-300 text-xs px-4">Chargement des actualités…</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="flex-1 pb-28 px-4 pt-6 space-y-6">
+
+  <!-- Hero -->
+  <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-orange-600 text-white shadow-lg shadow-orange-500/20 p-6">
+    <div class="absolute top-0 right-0 -mr-8 -mt-8 size-40 rounded-full bg-white/10 blur-2xl"></div>
+    <div class="flex items-center gap-4">
+      <div class="size-14 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-3xl">mail</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold leading-tight">Contactez-nous</h1>
+        <p class="text-white/80 text-sm mt-1">Section CFDT · Mairie de Gennevilliers</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Coordonnées -->
+  <div class="space-y-3">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">Nos coordonnées</h2>
+    <div class="bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+      <a href="mailto:cfdt.gennevilliers@gmail.com" class="flex items-center gap-4 p-4 hover:bg-slate-50 dark:hover:bg-[#32241e] transition-colors group">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-xl">email</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Email</p>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-primary transition-colors truncate">cfdt.gennevilliers@gmail.com</p>
+        </div>
+        <span class="material-symbols-outlined text-slate-300 dark:text-slate-600 text-lg">chevron_right</span>
+      </a>
+      <div class="flex items-center gap-4 p-4">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-xl">location_on</span>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Adresse</p>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Mairie de Gennevilliers</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">164 avenue Gabriel Péri · 92230 Gennevilliers</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 p-4">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-xl">schedule</span>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Permanences</p>
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Mardi &amp; Jeudi · 12h – 14h</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Local syndical – Bâtiment A, RDC</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nos élus -->
+  <div class="space-y-3">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">Nos élus</h2>
+    <div class="space-y-3">
+      <div class="bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 p-4 flex items-center gap-4">
+        <div class="size-12 rounded-full bg-gradient-to-br from-primary to-orange-600 flex items-center justify-center text-white font-bold text-base shrink-0">SG</div>
+        <div>
+          <p class="font-semibold text-slate-900 dark:text-white text-sm">Secrétaire Général</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Section CFDT Mairie de Gennevilliers</p>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 p-4 flex items-center gap-4">
+        <div class="size-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-base shrink-0">RS</div>
+        <div>
+          <p class="font-semibold text-slate-900 dark:text-white text-sm">Représentant Syndical</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comité Social Territorial</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire de contact -->
+  <div class="space-y-3">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">Envoyer un message</h2>
+    <div class="bg-white dark:bg-[#2a1d17] rounded-xl border border-slate-100 dark:border-slate-800 p-5">
+      <form id="contact-form" class="space-y-4" onsubmit="sendContact(event)">
+        <div class="space-y-1.5">
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Votre nom</label>
+          <input type="text" id="contact-name" required placeholder="Prénom Nom"
+            class="block w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder-slate-400"/>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Votre email</label>
+          <input type="email" id="contact-email" required placeholder="prenom.nom@gennevilliers.fr"
+            class="block w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder-slate-400"/>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Objet</label>
+          <select id="contact-subject"
+            class="block w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors">
+            <option value="">Choisissez un sujet…</option>
+            <option>Question sur mes droits</option>
+            <option>RIFSEEP / Primes</option>
+            <option>13ème mois</option>
+            <option>Conditions de travail</option>
+            <option>Adhésion CFDT</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Message</label>
+          <textarea id="contact-message" required rows="4" placeholder="Décrivez votre situation ou votre question…"
+            class="block w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#1e1410] px-4 py-3 text-sm text-slate-900 dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder-slate-400 resize-none"></textarea>
+        </div>
+        <div id="contact-feedback" class="hidden"></div>
+        <button type="submit"
+          class="w-full flex items-center justify-center gap-2 rounded-lg bg-primary py-3.5 text-base font-bold text-white shadow-md shadow-primary/20 hover:bg-orange-700 active:scale-[0.98] transition-all">
+          <span class="material-symbols-outlined text-xl">send</span>
+          Envoyer
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assistant IA -->
+  <div class="bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 rounded-xl border border-orange-200 dark:border-orange-800/50 p-4">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="size-10 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">IA</div>
+      <div>
+        <p class="font-semibold text-slate-900 dark:text-white text-sm">Assistant CFDT</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Réponse immédiate 24h/24</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Pour une réponse rapide sur vos droits, congés, RIFSEEP ou 13ème mois, utilisez notre assistant IA.</p>
+    <button onclick="window.openChat?.()"
+      class="w-full flex items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-bold text-white hover:bg-orange-700 transition-colors">
+      <span class="material-symbols-outlined text-lg">smart_toy</span>
+      Ouvrir l'assistant
+    </button>
+  </div>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 w-full bg-background-light dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 px-6 pb-6 pt-3 flex justify-between items-center z-50">
+  <a data-nav="index.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="index.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">home</span></div>
+    <span class="text-[10px] font-medium">Accueil</span>
+  </a>
+  <a data-nav="outils.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="outils.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">calculate</span></div>
+    <span class="text-[10px] font-medium">Outils</span>
+  </a>
+  <button onclick="window.openChat?.()" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">smart_toy</span></div>
+    <span class="text-[10px] font-medium">Assistant</span>
+  </button>
+  <a data-nav="contact.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-primary relative" href="contact.html">
+    <div class="absolute -top-10 bg-primary shadow-lg shadow-primary/30 rounded-full p-3 border-4 border-background-light dark:border-background-dark">
+      <span class="material-symbols-outlined text-2xl text-white">mail</span>
+    </div>
+    <div class="h-6"></div>
+    <span class="text-[10px] font-bold mt-1">Contact</span>
+  </a>
+</nav>
+
+<script>
+function sendContact(e) {
+  e.preventDefault();
+  const fb = document.getElementById('contact-feedback');
+  fb.className = 'p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-sm text-green-700 dark:text-green-300 flex items-center gap-2';
+  fb.innerHTML = '<span class="material-symbols-outlined text-base">check_circle</span> Message envoyé ! Nous vous répondrons dans les meilleurs délais.';
+  fb.classList.remove('hidden');
+  document.getElementById('contact-form').reset();
+  setTimeout(() => fb.classList.add('hidden'), 6000);
+}
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

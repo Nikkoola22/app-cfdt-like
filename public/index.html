@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Accueil · CFDT Gennevilliers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#e25b12",
+            "background-light": "#f8f6f6",
+            "background-dark": "#221610",
+          },
+          fontFamily: { "display": ["Public Sans", "Noto Sans", "sans-serif"] },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        },
+      },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <style>
+    body { min-height: max(884px, 100dvh); }
+    /* RSS marquee */
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    #rss-track { display: inline-flex; white-space: nowrap; animation: marquee var(--dur, 60s) linear infinite; }
+    #rss-track:hover { animation-play-state: paused; }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-orange-100 dark:border-orange-900/30 px-5 py-5 flex items-center justify-between">
+  <div class="flex items-center gap-4">
+    <div class="size-14 shrink-0 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm shadow-md shadow-orange-500/20">CFDT</div>
+    <div>
+      <h2 class="text-xl font-extrabold leading-tight tracking-tight text-slate-900 dark:text-white">CFDT Gennevilliers</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Section syndicale FPT</p>
+    </div>
+  </div>
+  <button class="flex items-center justify-center size-11 rounded-full text-slate-600 dark:text-slate-300 hover:bg-orange-100 dark:hover:bg-orange-900/20 transition-colors">
+    <span class="material-symbols-outlined text-[26px]">search</span>
+  </button>
+</header>
+
+<!-- RSS Ticker -->
+<div class="relative bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-700 text-white overflow-hidden h-16 flex items-center border-b border-blue-500/30 z-40">
+  <div class="absolute left-0 top-0 h-full w-36 flex items-center justify-center bg-indigo-800 z-10 shrink-0 gap-1">
+    <span class="material-symbols-outlined text-cyan-300 text-xl animate-pulse">rss_feed</span>
+    <span class="text-sm font-bold tracking-widest text-white uppercase">Actu</span>
+  </div>
+  <div class="overflow-hidden ml-36 flex-1">
+    <div id="rss-track" class="inline-flex items-center" style="--dur:60s">
+      <span class="text-slate-300 text-sm px-4">Chargement des actualités…</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="flex-1 pb-28">
+
+  <!-- Hero + À la une fusionnés -->
+  <section class="px-4 py-6">
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-orange-600 text-white shadow-lg shadow-orange-500/20">
+      <div class="absolute top-0 right-0 -mr-8 -mt-8 size-48 rounded-full bg-white/10 blur-2xl"></div>
+      <div class="absolute bottom-0 left-0 -ml-8 -mb-8 size-32 rounded-full bg-black/10 blur-xl"></div>
+
+      <div class="relative flex gap-4 px-5 py-5 items-start">
+        <!-- Colonne gauche : texte -->
+        <div class="flex flex-col gap-3 shrink-0 justify-center max-w-[175px]">
+          <span class="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white ring-1 ring-inset ring-white/30 w-fit backdrop-blur-sm">Syndicat</span>
+          <h1 class="text-2xl font-extrabold leading-tight tracking-tight">S'engager pour chacun,<br/>agir pour tous</h1>
+          <a href="espace-adherents.html" class="w-fit rounded-lg bg-white px-3 py-2 text-xs font-bold text-primary shadow-sm hover:bg-orange-50 transition-colors flex items-center gap-1.5">
+            Rejoindre le mouvement
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Colonne droite : carousel horizontal -->
+        <div class="shrink-0 flex flex-col flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-white/80">À la une</span>
+            <a class="text-white/60 hover:text-white" href="https://interco.cfdt.fr/actualites/" target="_blank" rel="noopener">
+              <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+            </a>
+          </div>
+          <div id="alaune-track" class="flex flex-row gap-2 overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <!-- Skeletons -->
+            <div class="snap-start shrink-0 w-[120px] rounded-lg overflow-hidden bg-white/15 animate-pulse">
+              <div class="w-full aspect-[4/3] bg-white/20"></div>
+              <div class="p-1.5 space-y-1"><div class="h-2 rounded bg-white/20 w-4/5"></div><div class="h-1.5 rounded bg-white/20 w-3/4"></div></div>
+            </div>
+            <div class="snap-start shrink-0 w-[120px] rounded-lg overflow-hidden bg-white/15 animate-pulse">
+              <div class="w-full aspect-[4/3] bg-white/20"></div>
+              <div class="p-1.5 space-y-1"><div class="h-2 rounded bg-white/20 w-4/5"></div><div class="h-1.5 rounded bg-white/20 w-3/4"></div></div>
+            </div>
+            <div class="snap-start shrink-0 w-[120px] rounded-lg overflow-hidden bg-white/15 animate-pulse">
+              <div class="w-full aspect-[4/3] bg-white/20"></div>
+              <div class="p-1.5 space-y-1"><div class="h-2 rounded bg-white/20 w-4/5"></div><div class="h-1.5 rounded bg-white/20 w-3/4"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p id="alaune-source" class="px-5 pb-2 text-[10px] text-white/50 hidden">Source : interco.cfdt.fr</p>
+    </div>
+  </section>
+
+  <!-- Vos Droits -->
+  <section class="mb-8 px-4">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">Vos Droits</h3>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <a href="https://www.cfdt-interco12.fr/actualites/actualites-jurdiques/" target="_blank" rel="noopener" class="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 flex flex-col gap-2 hover:border-primary/40 transition-colors">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary mb-1"><span class="material-symbols-outlined">gavel</span></div>
+        <span class="font-bold text-sm text-slate-800 dark:text-slate-200">Juridique</span>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Assistance et conseils</p>
+      </a>
+      <a href="grille-remuneration.html" class="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 flex flex-col gap-2 hover:border-primary/40 transition-colors">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary mb-1"><span class="material-symbols-outlined">payments</span></div>
+        <span class="font-bold text-sm text-slate-800 dark:text-slate-200">Rémunération</span>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Grille indiciaire</p>
+      </a>
+      <a href="https://www.cnfpt.fr/se-former/suivre-formation/rechercher-formation/offre-2025-telechargez-nos-mini-catalogues-thematiques/hauts-france##organisation_gestion_ressources" target="_blank" rel="noopener" class="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 flex flex-col gap-2 hover:border-primary/40 transition-colors">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary mb-1"><span class="material-symbols-outlined">school</span></div>
+        <span class="font-bold text-sm text-slate-800 dark:text-slate-200">Formation</span>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Catalogue 2025</p>
+      </a>
+      <a href="https://www.cdg31.fr/sites/default/files/guide_des_primes_2025.pdf" target="_blank" rel="noopener" class="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700 flex flex-col gap-2 hover:border-primary/40 transition-colors">
+        <div class="size-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-primary mb-1"><span class="material-symbols-outlined">description</span></div>
+        <span class="font-bold text-sm text-slate-800 dark:text-slate-200">Guide des Primes</span>
+        <p class="text-xs text-slate-500 dark:text-slate-400">PDF CDG31 2025</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- Toutes les actualités -->
+  <section class="px-4 mb-8">
+    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Toutes les actualités</h3>
+    <div id="articles-list" class="flex flex-col gap-4">
+      <div class="flex gap-4 items-start animate-pulse">
+        <div class="size-20 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex-1 space-y-2 pt-1">
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-1/3"></div>
+          <div class="h-4 rounded bg-slate-200 dark:bg-slate-700 w-full"></div>
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-4/5"></div>
+        </div>
+      </div>
+      <div class="flex gap-4 items-start animate-pulse">
+        <div class="size-20 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex-1 space-y-2 pt-1">
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-1/3"></div>
+          <div class="h-4 rounded bg-slate-200 dark:bg-slate-700 w-full"></div>
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-4/5"></div>
+        </div>
+      </div>
+      <div class="flex gap-4 items-start animate-pulse">
+        <div class="size-20 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex-1 space-y-2 pt-1">
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-1/3"></div>
+          <div class="h-4 rounded bg-slate-200 dark:bg-slate-700 w-full"></div>
+          <div class="h-3 rounded bg-slate-200 dark:bg-slate-700 w-4/5"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 w-full bg-background-light dark:bg-background-dark border-t border-slate-200 dark:border-slate-800 px-6 pb-6 pt-3 flex justify-between items-center z-50">
+  <a data-nav="index.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-primary relative" href="index.html">
+    <div class="absolute -top-10 bg-primary shadow-lg shadow-primary/30 rounded-full p-3 border-4 border-background-light dark:border-background-dark">
+      <span class="material-symbols-outlined text-2xl text-white">home</span>
+    </div>
+    <div class="h-6"></div>
+    <span class="text-[10px] font-bold mt-1">Accueil</span>
+  </a>
+  <a data-nav="outils.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="outils.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">calculate</span></div>
+    <span class="text-[10px] font-medium">Outils</span>
+  </a>
+  <button onclick="window.openChat?.()" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">smart_toy</span></div>
+    <span class="text-[10px] font-medium">Assistant</span>
+  </button>
+  <a data-nav="contact.html" class="group flex flex-col items-center justify-center gap-1 min-w-[56px] text-slate-400 dark:text-slate-500 hover:text-primary transition-colors" href="contact.html">
+    <div class="flex h-6 items-center justify-center"><span class="material-symbols-outlined text-[24px]">mail</span></div>
+    <span class="text-[10px] font-medium">Contact</span>
+  </a>
+</nav>
+
+<script>
+const PLACEHOLDER_IMAGES = [
+  'https://images.unsplash.com/photo-1529688499929-f2d65f5de5ef?w=560&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=560&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?w=560&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1554774853-6a56f62c6451?w=560&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=560&auto=format&fit=crop&q=60',
+  'https://images.unsplash.com/photo-1542744173-05336fcc7ad4?w=560&auto=format&fit=crop&q=60',
+];
+
+function formatDate(iso) {
+  try {
+    return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  } catch { return ''; }
+}
+
+function articleCard(article, index) {
+  const img = article.image || PLACEHOLDER_IMAGES[index % PLACEHOLDER_IMAGES.length];
+  const catColor = article.categoryColor || 'bg-primary';
+  return `
+    <a href="${article.link}" target="_blank" rel="noopener"
+       class="snap-start shrink-0 w-[120px] rounded-lg overflow-hidden bg-white/90 group cursor-pointer shadow-sm">
+      <div class="relative w-full aspect-[4/3] overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+             style="background-image:url('${img}')"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+        <span class="${catColor} absolute top-1.5 left-1.5 text-white text-[8px] font-bold px-1.5 py-0.5 rounded">${article.category}</span>
+      </div>
+      <div class="p-1.5">
+        <h4 class="text-[10px] font-bold text-slate-800 leading-snug line-clamp-2">${article.title}</h4>
+        ${article.pubDate ? `<p class="text-[9px] text-slate-400 mt-0.5">${formatDate(article.pubDate)}</p>` : ''}
+      </div>
+    </a>`;
+}
+
+function articleRow(article, index) {
+  const img = article.image || PLACEHOLDER_IMAGES[index % PLACEHOLDER_IMAGES.length];
+  const catColor = article.categoryColor || 'bg-primary';
+  return `
+    <a href="${article.link}" target="_blank" rel="noopener"
+       class="flex gap-4 items-start group hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl p-2 -mx-2 transition-colors">
+      <div class="size-20 shrink-0 rounded-xl bg-cover bg-center overflow-hidden relative shadow-sm">
+        <div class="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105"
+             style="background-image:url('${img}')"></div>
+      </div>
+      <div class="flex-1 min-w-0 pt-1">
+        <span class="${catColor} text-white text-[9px] font-bold px-1.5 py-0.5 rounded mb-1.5 inline-block">${article.category}</span>
+        <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-primary transition-colors">${article.title}</h4>
+        ${article.pubDate ? `<p class="text-[10px] text-slate-400 mt-1">${formatDate(article.pubDate)}</p>` : ''}
+      </div>
+    </a>`;
+}
+
+async function loadArticles() {
+  try {
+    // Carousel À la une → naudrh.com
+    const naudrhRes = await fetch('/api/naudrh');
+    if (naudrhRes.ok) {
+      const { items: naudrhItems, source } = await naudrhRes.json();
+      if (naudrhItems && naudrhItems.length) {
+        const track = document.getElementById('alaune-track');
+        track.innerHTML = naudrhItems.map((a, i) => articleCard(a, i)).join('');
+        if (source && source !== 'cache') {
+          const badge = document.getElementById('alaune-source');
+          badge.textContent = 'Source : naudrh.com';
+          badge.classList.remove('hidden');
+        }
+      }
+    }
+
+    // Liste Toutes les actualités → interco.cfdt.fr
+    const res = await fetch('/api/articles');
+    if (!res.ok) throw new Error('articles fetch failed');
+    const { items, source } = await res.json();
+    if (!items || !items.length) return;
+
+    const list = document.getElementById('articles-list');
+    list.innerHTML = items.map((a, i) => articleRow(a, i)).join('');
+
+  } catch (e) {
+    console.warn('Impossible de charger les articles:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadArticles);
+</script>
+<script src="shared.js"></script>
+</body>
+</html>
